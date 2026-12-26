@@ -3,7 +3,9 @@ import {
   buildParquetContractTables,
   computeAndReturnPeriod,
   computeAllBasinsCopulaSummary,
+  computeCopulaGofTable,
   computeDistributedLagModel,
+  computeSobolIndices,
   getEffectiveCopulaTheta,
   rowsToCsvString,
   WARMING_PROFILES,
@@ -574,6 +576,39 @@ export async function downloadManuscriptPackZip(
 
   zip.file('tables/tab_econometrics.tex', generateEconometricsLatex(sim.basin.name, dlm.outcomeLabel, dlm.heterogeneity));
   zip.file('tables/tab_copulas.tex', generateCopulaLatex(summaries, 0.98));
+
+  const sobol = computeSobolIndices(sim.params, customBasins);
+  zip.file(
+    'tables/tab_sobol.tex',
+    `\\begin{table}[htbp]\n\\centering\n\\caption{Sobol' Global Sensitivity Decomposition for Peak UWSI --- ${sim.basin.name}}\n\\begin{tabular}{lrrr}\n\\toprule\nDriver & $S_i$ (Direct) & $S_{Ti} - S_i$ (Interaction) & $S_{Ti}$ (Total) \\\\\n\\midrule\n${sobol
+      .map((s) => `${s.label} & ${s.firstOrderSi.toFixed(3)} & ${s.interactionIndex.toFixed(3)} & ${s.totalOrderSTi.toFixed(3)} \\\\`)
+      .join('\n')}\n\\bottomrule\n\\end{tabular}\n\\end{table}`
+  );
+
+  const gof = computeCopulaGofTable(sim.basin, sim.params.riparianShare, sim.params.warmingScenario);
+  zip.file(
+    'tables/tab_copula_gof.tex',
+    `\\begin{table}[htbp]\n\\centering\n\\caption{Copula Model Selection and Cram\\'er--von Mises Goodness-of-Fit --- ${sim.basin.name}}\n\\begin{tabular}{lrrrrr}\n\\toprule\nSpecification & LogLik & AIC & BIC & CvM & $p$-value \\\\\n\\midrule\n${gof
+      .map((g) => `${g.label} & ${g.logLik.toFixed(1)} & ${g.aic.toFixed(1)} & ${g.bic.toFixed(1)} & ${g.cvmStat.toFixed(3)} & ${g.cvmPValue.toFixed(2)} \\\\`)
+      .join('\n')}\n\\bottomrule\n\\end{tabular}\n\\end{table}`
+  );
+
+  const peakWtpPt = sim.outletSeries.reduce((a, b) => (b.wtp.thmUgL > a.wtp.thmUgL ? b : a), sim.outletSeries[0]);
+  zip.file(
+    'tables/tab_wtp_dbp.tex',
+    `\\begin{table}[htbp]\n\\centering\n\\caption{Peak Water Treatment Process and Disinfection Byproduct Metrics --- ${sim.basin.name}}\n\\begin{tabular}{ll}\n\\toprule\nMetric & Peak Value \\\\\n\\midrule\nCoagulant Dose & ${peakWtpPt.wtp.coagulantDoseMgL.toFixed(1)} mg/L \\\\\nMembrane Energy & ${peakWtpPt.wtp.membraneEnergyKwhM3.toFixed(2)} kWh/m$^3$ \\\\\nTreatment OPEX Surge & +${peakWtpPt.wtp.opexSurgePct.toFixed(1)}\\% (\\$${peakWtpPt.wtp.opexUsdM3.toFixed(3)}/m$^3$) \\\\\nPeak THM Concentration & ${peakWtpPt.wtp.thmUgL.toFixed(1)} $\\mu$g/L \\\\\nPeak HAA Concentration & ${peakWtpPt.wtp.haaUgL.toFixed(1)} $\\mu$g/L \\\\\nAnnual Health Burden & ${peakWtpPt.wtp.dalysPerYear.toLocaleString()} DALYs/yr \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}`
+  );
+
+  zip.file(
+    'highlights.txt',
+    `AquaCascade — Water Research Highlights (<= 85 chars each)
+- Compound drought-heatwaves collapse municipal treatability and amplify scarcity >30%
+- Post-drought first-flush resuspension triggers WHO/EPA THM and HAA exceedances
+- River-Network Conley HAC & event studies confirm causal morbidity lags across 20 basins
+- 4D R-Vine copulas show warming compresses 98th-pct joint extremes to <5-year events
+- Pairing conventional treatment upgrades with riparian buffers achieves Pareto gains
+`
+  );
   zip.file(
     'tables/tab_basin_summary.tex',
     `\\begin{table}[htbp]\n\\centering\n\\caption{Active Scenario Parameter and Hypothesis Summary --- ${sim.basin.name}}\n\\begin{tabular}{ll}\n\\toprule\nParameter / Metric & Value \\\\\n\\midrule\nBasin ID & ${sim.basin.basinId} \\\\\nWarming Scenario & ${WARMING_PROFILES[sim.params.warmingScenario].label} \\\\\nLow-Flow Deficit & $-${sim.params.lowFlowDeficitPct}\\%$ \\\\\nHeatwave Anomaly & $+${sim.params.heatwaveDeltaC.toFixed(1)}^{\\circ}\\text{C}$ \\\\\nH1 Usable Scarcity Gap & $+${sim.hypotheses.h1UnderestimationPct.toFixed(1)}\\%$ \\\\\nH2 First-Flush Ratio & ${sim.hypotheses.h2FirstFlushRatio.toFixed(2)}$\\times$ \\\\\nH3 Buffering Asymmetry & ${sim.hypotheses.h3AsymmetryRatio.toFixed(2)}$\\times$ \\\\\nMass Balance Error & ${sim.massBalanceErrorPct.toExponential(2)}\\% \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}`

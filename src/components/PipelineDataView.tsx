@@ -3,12 +3,14 @@ import { Check, Copy, Download, FileArchive, Play, Upload } from 'lucide-react';
 import { CUSTOM_BASIN_CSV_TEMPLATE, parseCustomBasinCsv } from '../model/basins';
 import {
   buildParquetContractTables,
+  computeValidationMetrics,
   exportRowsToCsv,
   PytestCheckResult,
+  runBatchMatrix,
   runConservationTestSuite,
 } from '../model/cascadeEngine';
 import { OPEN_GLOBAL_DATASETS, PIPELINE_SCRIPTS } from '../model/pipelineCode';
-import { BasinProfile, CascadeSimulationResult, CopulaFamily } from '../model/types';
+import { BasinProfile, BatchScenarioRow, CascadeSimulationResult, CopulaFamily } from '../model/types';
 import { downloadReproBundleZip } from '../utils/exporters';
 
 interface PipelineDataViewProps {
@@ -32,7 +34,24 @@ export const PipelineDataView: React.FC<PipelineDataViewProps> = ({
   const [testResults, setTestResults] = useState<PytestCheckResult[] | null>(null);
   const [zipBusy, setZipBusy] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<{ kind: 'ok' | 'err'; msg: string } | null>(null);
+  const [batchRows, setBatchRows] = useState<BatchScenarioRow[] | null>(null);
+  const [obsInput, setObsInput] = useState('182, 175, 168, 152, 134, 118, 98, 86, 79, 74, 71, 68');
+  const [simInput, setSimInput] = useState('180, 172, 164, 149, 136, 121, 96, 88, 81, 75, 70, 69');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const validationStats = useMemo(() => {
+    const parseNums = (s: string) =>
+      s
+        .split(/[\s,;]+/)
+        .map(Number)
+        .filter((v) => Number.isFinite(v));
+    return computeValidationMetrics(parseNums(obsInput), parseNums(simInput));
+  }, [obsInput, simInput]);
+
+  const handleRunBatch = () => {
+    const rows = runBatchMatrix(sim.params, copulaFamily, customBasins);
+    setBatchRows(rows);
+  };
 
   const selectedScript =
     PIPELINE_SCRIPTS.find((s) => s.id === selectedScriptId) ?? PIPELINE_SCRIPTS[0];
@@ -194,6 +213,80 @@ export const PipelineDataView: React.FC<PipelineDataViewProps> = ({
               {uploadStatus.msg}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Section 0B: 240-Scenario Batch Matrix Runner & Empirical Validation */}
+      <div className="p-5 border-b border-[var(--border-hairline)] grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                240-Scenario Batch Matrix Runner
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Evaluate all 20 basins × 4 warming pathways × 3 treatment tiers in one sweep.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleRunBatch}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[var(--accent-red)] hover:bg-[var(--accent-red-hover)] rounded-xs"
+              >
+                <Play className="w-3 h-3" />
+                Run 240 Scenarios
+              </button>
+              {batchRows && (
+                <button
+                  type="button"
+                  onClick={() => exportRowsToCsv(batchRows, 'aquacascade_240_batch_matrix.csv')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] rounded-xs"
+                >
+                  <Download className="w-3 h-3" />
+                  CSV
+                </button>
+              )}
+            </div>
+          </div>
+          {batchRows && (
+            <div className="text-xs font-mono text-[var(--text-secondary)]">
+              Computed {batchRows.length} scenarios · Mean H1 gap:{' '}
+              {(batchRows.reduce((s, r) => s + r.h1GapPct, 0) / batchRows.length).toFixed(1)}% · Peak THM:{' '}
+              {Math.max(...batchRows.map((r) => r.peakThmUgL)).toFixed(1)} µg/L
+            </div>
+          )}
+        </div>
+
+        <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xs space-y-2.5">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            Empirical Validation Calculator (NSE / KGE / PBIAS / RMSE)
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={obsInput}
+              onChange={(e) => setObsInput(e.target.value)}
+              aria-label="Observed gauge series"
+              placeholder="Observed values..."
+              className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-elevated)] border border-[var(--border-hairline)] rounded-xs"
+            />
+            <input
+              type="text"
+              value={simInput}
+              onChange={(e) => setSimInput(e.target.value)}
+              aria-label="Simulated model series"
+              placeholder="Simulated values..."
+              className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-elevated)] border border-[var(--border-hairline)] rounded-xs"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums text-[var(--text-primary)]">
+            <span>NSE = <strong>{validationStats.nse.toFixed(3)}</strong></span>
+            <span>KGE = <strong>{validationStats.kge.toFixed(3)}</strong></span>
+            <span>PBIAS = <strong>{validationStats.pbiasPct.toFixed(2)}%</strong></span>
+            <span>RMSE = <strong>{validationStats.rmse.toFixed(2)}</strong></span>
+            <span className="text-[var(--text-muted)]">(N = {validationStats.nObs})</span>
+          </div>
         </div>
       </div>
 

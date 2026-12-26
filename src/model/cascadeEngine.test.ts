@@ -110,3 +110,86 @@ describe('AquaCascade Physical & Econometric Engine', () => {
     }
   });
 });
+
+import {
+  compute4DVineMetrics,
+  computeCopulaGofTable,
+  computeEventStudy,
+  computeSobolIndices,
+  computeValidationMetrics,
+  computeWtpProcessMetrics,
+  runBatchMatrix,
+} from './cascadeEngine';
+
+describe('AquaCascade v2.0.0 Water Research Novel Models', () => {
+  it('models WTP process escalation and Pathogen-vs.-DBP THM/HAA exceedances', () => {
+    const coolLowDoc = computeWtpProcessMetrics({
+      tdsMgL: 320,
+      docMgL: 3.2,
+      pathogenIdx: 12,
+      waterTempC: 16,
+      resuspensionFactor: 1.0,
+      treatabilityEta: 0.92,
+      treatmentTier: 'advanced',
+      populationMillions: 20,
+      compoundBurden: 0.5,
+    });
+    const hotHighDoc = computeWtpProcessMetrics({
+      tdsMgL: 980,
+      docMgL: 12.5,
+      pathogenIdx: 85,
+      waterTempC: 31,
+      resuspensionFactor: 1.6,
+      treatabilityEta: 0.34,
+      treatmentTier: 'basic',
+      populationMillions: 20,
+      compoundBurden: 4.2,
+    });
+
+    expect(hotHighDoc.thmUgL).toBeGreaterThan(coolLowDoc.thmUgL);
+    expect(hotHighDoc.haaUgL).toBeGreaterThan(coolLowDoc.haaUgL);
+    expect(hotHighDoc.whoThmExceedance).toBe(true);
+    expect(hotHighDoc.opexSurgePct).toBeGreaterThan(coolLowDoc.opexSurgePct);
+  });
+
+  it('computes valid Sobol global sensitivity indices (STi >= Si >= 0)', () => {
+    const sobol = computeSobolIndices(BASE_PARAMS);
+    expect(sobol.length).toBe(6);
+    for (const s of sobol) {
+      expect(s.firstOrderSi).toBeGreaterThanOrEqual(0);
+      expect(s.totalOrderSTi).toBeGreaterThanOrEqual(s.firstOrderSi);
+      expect(s.interactionIndex).toBeCloseTo(s.totalOrderSTi - s.firstOrderSi, 2);
+    }
+  });
+
+  it('computes 13-horizon Event-Study leads/lags with reference lag -1 normalized to 0', () => {
+    const basin = getBasinById('BAS_INDUS');
+    const es = computeEventStudy(basin, 'basic', 0.18, 'diarrhea', 'empirical');
+    expect(es.length).toBe(13);
+    const refPt = es.find((p) => p.lag === -1);
+    expect(refPt?.beta).toBe(0);
+    expect(es.some((p) => p.lag === 0 && p.beta > 1)).toBe(true);
+  });
+
+  it('evaluates 4D R-Vine metrics and Copula Goodness-of-Fit diagnostics', () => {
+    const basin = getBasinById('BAS_INDUS');
+    const v4 = compute4DVineMetrics('gumbel', basin, 0.18, 'ssp20', 0.90, 0.85, 0.98);
+    expect(v4.theta4D).toBeGreaterThan(basin.copulaThetaBase);
+    expect(v4.rpAnd4DYr).toBeGreaterThan(0);
+
+    const gof = computeCopulaGofTable(basin, 0.18, 'ssp20');
+    expect(gof.length).toBe(5);
+    expect(gof[0].bestFit).toBe(true);
+    expect(gof[0].aic).toBeLessThan(gof[gof.length - 1].aic);
+  });
+
+  it('runs the 240-scenario batch matrix and computes NSE/KGE validation metrics', () => {
+    const rows = runBatchMatrix(BASE_PARAMS, 'gumbel');
+    expect(rows.length).toBe(GLOBAL_BASINS.length * 4 * 3);
+
+    const val = computeValidationMetrics([100, 90, 80, 70, 60], [99, 91, 79, 71, 61]);
+    expect(val.nse).toBeGreaterThan(0.95);
+    expect(val.kge).toBeGreaterThan(0.95);
+    expect(val.nObs).toBe(5);
+  });
+});

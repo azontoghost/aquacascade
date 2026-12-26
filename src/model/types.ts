@@ -112,6 +112,8 @@ export interface ReachStepState {
   tdsMgL: number;
   nitrateMgL: number;
   pathogenIdx: number;
+  docMgL: number;
+  resuspensionFactor: number;
   etaTds: number;
   etaNitrate: number;
   etaPathogen: number;
@@ -138,6 +140,8 @@ export interface BasinTimeSeriesPoint {
   tdsMgL: number;
   nitrateMgL: number;
   pathogenIdx: number;
+  docMgL: number;
+  resuspensionFactor: number;
   treatabilityEta: number;
   physScarcityIdx: number;
   usableScarcityIdx: number;
@@ -147,6 +151,22 @@ export interface BasinTimeSeriesPoint {
   compoundActualBurden: number;
   compoundBurdenQ05: number;
   compoundBurdenQ95: number;
+  wtp: WtpProcessMetrics;
+}
+
+export interface WtpProcessMetrics {
+  coagulantDoseMgL: number;
+  membraneEnergyKwhM3: number;
+  opexUsdM3: number;
+  baselineOpexUsdM3: number;
+  opexSurgePct: number;
+  chlorineDoseMgL: number;
+  thmUgL: number;
+  haaUgL: number;
+  whoThmExceedance: boolean;
+  epaHaaExceedance: boolean;
+  annualUtilityCostUsdM: number;
+  dalysPerYear: number;
 }
 
 export interface HypothesisStatus {
@@ -307,4 +327,68 @@ export interface JointReturnPeriodRow {
   compound_burden_mean: number;
   compound_burden_q05: number;
   compound_burden_q95: number;
+}
+
+export interface SobolIndexResult {
+  id: string;
+  label: string;
+  firstOrderSi: number;
+  totalOrderSTi: number;
+  interactionIndex: number;
+}
+
+export interface EventStudyPoint {
+  lag: number;
+  beta: number;
+  se: number;
+  ciLow: number;
+  ciHigh: number;
+  isPreTrend: boolean;
+}
+
+export interface CopulaGofRow {
+  family: CopulaFamily | 'rvine4d';
+  label: string;
+  logLik: number;
+  aic: number;
+  bic: number;
+  cvmStat: number;
+  cvmPValue: number;
+  lambdaU: number;
+  bestFit: boolean;
+}
+
+export interface FourDVineMetrics {
+  uTemp: number;
+  uDoc: number;
+  tauFlowQual: number;
+  tauFlowTemp: number;
+  tauQualDoc: number;
+  tauDocTemp: number;
+  lambdaU4D: number;
+  rpAnd4DYr: number;
+  theta4D: number;
+}
+
+export interface BatchScenarioRow {
+  basinId: string;
+  basinName: string;
+  regionIso: string;
+  warmingScenario: WarmingScenario;
+  treatmentTier: TreatmentTier;
+  peakUwsi: number;
+  h1GapPct: number;
+  minEta: number;
+  peakThmUgL: number;
+  opexSurgePct: number;
+  rpJointAndYr: number;
+  dalysPerYear: number;
+}
+
+export interface ValidationMetrics {
+  nse: number;
+  kge: number;
+  pbiasPct: number;
+  rmse: number;
+  nObs: number;
 }

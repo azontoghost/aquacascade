@@ -12,6 +12,7 @@ import { downloadEditorialFigure300DpiPng, downloadSvgElement } from '../utils/e
 import { EditorialFigure } from './EditorialFigure';
 import { GlossaryTerm } from './GlossaryTerm';
 import { SensitivityFrontierPanel } from './SensitivityFrontierPanel';
+import { WtpDbpPanel } from './WtpDbpPanel';
 
 interface CascadeEngineViewProps {
   sim: CascadeSimulationResult;
@@ -623,19 +624,19 @@ export const CascadeEngineView: React.FC<CascadeEngineViewProps> = ({
                         <text x="146" y="58" textAnchor="end" fill="#64748b" fontSize="9.8" fontFamily="IBM Plex Mono, monospace">
                           η: <tspan fill="#0f172a" fontWeight="700">{(st.treatabilityEta * 100).toFixed(0)}%</tspan>
                         </text>
-                        <text x="10" y="74" fill="#64748b" fontSize="9.8" fontFamily="IBM Plex Mono, monospace">
-                          PSI: {st.physScarcityIdx.toFixed(2)}
+                        <text x="10" y="74" fill="#64748b" fontSize="8.8" fontFamily="IBM Plex Mono, monospace">
+                          PSI {st.physScarcityIdx >= 10 ? st.physScarcityIdx.toFixed(1) : st.physScarcityIdx.toFixed(2)}
                         </text>
                         <text
                           x="146"
                           y="74"
                           textAnchor="end"
                           fill={EDITORIAL_PALETTE.imperialClaret}
-                          fontSize="9.8"
+                          fontSize="8.8"
                           fontWeight="700"
                           fontFamily="IBM Plex Mono, monospace"
                         >
-                          UWSI: {st.usableScarcityIdx.toFixed(2)}
+                          UWSI {st.usableScarcityIdx >= 10 ? st.usableScarcityIdx.toFixed(1) : st.usableScarcityIdx.toFixed(2)}
                         </text>
                       </g>
                     );
@@ -1204,6 +1205,8 @@ export const CascadeEngineView: React.FC<CascadeEngineViewProps> = ({
             </div>
           </div>
         </EditorialFigure>
+
+        <WtpDbpPanel sim={sim} activeMonth={activeMonth} />
 
         <SensitivityFrontierPanel
           params={sim.params}

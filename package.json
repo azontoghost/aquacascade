@@ -1,7 +1,7 @@
 {
   "name": "aquacascade-workbench",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "AGPL-3.0-or-later",
   "author": "Samuel Asumadu Sarkodie <asumadusarkodiesamuel@yahoo.com> (https://orcid.org/0000-0001-5035-5983)",
   "description": "Interactive scientific workbench modeling compound quantity-quality water scarcity cascades, distributed-lag health econometrics, and multivariate EVT vine copulas across global river networks.",

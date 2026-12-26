@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { computeDistributedLagModel, WARMING_PROFILES } from '../model/cascadeEngine';
+import { computeDistributedLagModel, computeEventStudy, WARMING_PROFILES } from '../model/cascadeEngine';
 import { CascadeSimulationResult, EconometricsMode, OutcomeMetric, SeEstimator } from '../model/types';
 import { EDITORIAL_PALETTE } from '../utils/editorialPalette';
 import {
@@ -53,6 +53,18 @@ export const EconometricsView: React.FC<EconometricsViewProps> = ({
         sim
       ),
     [sim, outcome, maxLag, econometricsMode]
+  );
+
+  const eventStudy = useMemo(
+    () =>
+      computeEventStudy(
+        sim.basin,
+        sim.params.treatmentTier,
+        sim.params.riparianShare,
+        outcome,
+        econometricsMode
+      ),
+    [sim.basin, sim.params.treatmentTier, sim.params.riparianShare, outcome, econometricsMode]
   );
 
   const pickCompoundSe = (p: (typeof dlm.lags)[number]) =>
@@ -645,6 +657,55 @@ export const EconometricsView: React.FC<EconometricsViewProps> = ({
               </tbody>
             </table>
           </div>
+        </EditorialFigure>
+
+        {/* FIGURE 3B: Event-Study Leads & Lags (Parallel Pre-Trends Diagnostic) */}
+        <EditorialFigure
+          kicker="AQUACASCADE · CAUSAL IDENTIFICATION DIAGNOSTIC"
+          title={`Event-Study Pre-Trends & Dynamic Post-Shock Trajectory (ℓ = −6 … +6) — ${sim.basin.name}`}
+          subtitle="Pre-shock leads (ℓ = −6 to −2, normalized at ℓ = −1) remain centered near zero with 95% River-Network Conley HAC intervals, supporting parallel pre-trends prior to compound onset at ℓ = 0."
+          sourceNote={`Source: ${dlm.sourceLabel} · Reference period ℓ = −1`}
+          methodNote="95% River-Network Conley HAC CIs"
+        >
+          {(() => {
+            const esW = 860;
+            const esH = 220;
+            const esPad = { top: 20, right: 24, bottom: 32, left: 56 };
+            const pW = esW - esPad.left - esPad.right;
+            const pH = esH - esPad.top - esPad.bottom;
+            const minV = Math.min(-0.6, ...eventStudy.map((e) => e.ciLow));
+            const maxV = Math.max(1.2, ...eventStudy.map((e) => e.ciHigh));
+            const sx = (i: number) => esPad.left + (i / Math.max(1, eventStudy.length - 1)) * pW;
+            const sy = (v: number) => esPad.top + ((maxV - v) / Math.max(0.1, maxV - minV)) * pH;
+            const yZero = sy(0);
+            const xOnset = sx(5.5);
+
+            return (
+              <svg viewBox={`0 0 ${esW} ${esH}`} className="w-full h-auto select-none" role="img" aria-label="Event study pre-trends and dynamic compound response">
+                <rect x={esPad.left} y={esPad.top} width={xOnset - esPad.left} height={pH} fill="#f9f8f4" />
+                <line x1={esPad.left} y1={yZero} x2={esW - esPad.right} y2={yZero} stroke={EDITORIAL_PALETTE.axisSpine} strokeWidth={1} strokeDasharray="3 3" />
+                <line x1={xOnset} y1={esPad.top} x2={xOnset} y2={esH - esPad.bottom} stroke={EDITORIAL_PALETTE.goldHairline} strokeWidth={1.2} strokeDasharray="4 3" />
+                <text x={xOnset + 6} y={esPad.top + 12} fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.goldKicker}>
+                  Compound Onset (ℓ = 0)
+                </text>
+                {eventStudy.map((pt, i) => {
+                  const cx = sx(i);
+                  const col = pt.isPreTrend ? EDITORIAL_PALETTE.prussianBlue : EDITORIAL_PALETTE.imperialClaret;
+                  return (
+                    <g key={pt.lag}>
+                      <line x1={cx} y1={sy(pt.ciHigh)} x2={cx} y2={sy(pt.ciLow)} stroke={col} strokeWidth={1.6} opacity={0.75} />
+                      <circle cx={cx} cy={sy(pt.beta)} r={4} fill={col} stroke="#ffffff" strokeWidth={1} />
+                      <text x={cx} y={esH - 10} textAnchor="middle" fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.footerSlate}>
+                        {pt.lag >= 0 ? `+${pt.lag}` : pt.lag}
+                      </text>
+                    </g>
+                  );
+                })}
+                <text x={esPad.left - 8} y={yZero + 3} textAnchor="end" fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.footerSlate}>0.0</text>
+                <text x={esPad.left - 8} y={esPad.top + 6} textAnchor="end" fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.footerSlate}>{maxV.toFixed(1)}</text>
+              </svg>
+            );
+          })()}
         </EditorialFigure>
       </div>
     </div>

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, BookOpen, Compass, Download, FileArchive, Moon, Sun } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Compass, Download, FileArchive, FlaskConical, Moon, Search, Sun } from 'lucide-react';
 import { BasinCompareModal } from './components/BasinCompareModal';
 import { CascadeEngineView } from './components/CascadeEngineView';
 import { CiteModal } from './components/CiteModal';
+import { CommandPalette } from './components/CommandPalette';
 import { ControlSidebar } from './components/ControlSidebar';
 import { CopulaView } from './components/CopulaView';
 import { EconometricsView } from './components/EconometricsView';
 import { GUIDED_TOUR_STEPS, GuidedTourBar } from './components/GuidedTourBar';
 import { PipelineDataView } from './components/PipelineDataView';
+import { ReplicationPreset, ReviewerReplicationModal } from './components/ReviewerReplicationModal';
 import { getBasinById } from './model/basins';
 import {
   buildParquetContractTables,
@@ -163,6 +165,8 @@ export default function App() {
   const [riskCardAspect, setRiskCardAspect] = useState<RiskCardAspect>('16:9');
   const [compareOpen, setCompareOpen] = useState<boolean>(false);
   const [citeOpen, setCiteOpen] = useState<boolean>(false);
+  const [replicateOpen, setReplicateOpen] = useState<boolean>(false);
+  const [cmdOpen, setCmdOpen] = useState<boolean>(false);
   const [pinnedBaseline, setPinnedBaseline] = useState<CascadeSimulationResult | null>(null);
   const [tourStep, setTourStep] = useState<number | null>(null); // Closed by default (zero arrival popups)
   const [linkCopied, setLinkCopied] = useState<boolean>(false);
@@ -230,9 +234,19 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [isPlaying]);
 
-  // Global keyboard shortcuts: Space = Play/Pause, ArrowLeft/ArrowRight = scrub month
+  // Global keyboard shortcuts: Ctrl+K Command Palette, Space Play/Pause, Arrows scrub, R reset
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((o) => !o);
+        return;
+      }
+      if (e.key === 'Escape') {
+        setCmdOpen(false);
+        setReplicateOpen(false);
+        return;
+      }
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'select' || tag === 'textarea' || target?.isContentEditable) {
@@ -354,6 +368,14 @@ export default function App() {
     setParams((prev) => ({ ...prev, ...step.patchParams }));
   };
 
+  const handleApplyReplication = (preset: ReplicationPreset) => {
+    setIsPlaying(false);
+    setActiveTab(preset.tab);
+    if (preset.month !== undefined) setActiveMonth(preset.month);
+    if (preset.copulaFamily) setCopulaFamily(preset.copulaFamily);
+    setParams((prev) => ({ ...prev, ...preset.patchParams }));
+  };
+
   const handleCopyShareLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -391,7 +413,7 @@ export default function App() {
           AquaCascade
         </a>
 
-        <nav className="order-3 w-full md:order-none md:w-auto flex items-center gap-4 lg:gap-5 overflow-x-auto pt-1 md:pt-0 border-t md:border-t-0 border-[var(--border-subtle)]" aria-label="Analytical modules">
+        <nav className="order-3 w-full md:order-none md:w-auto flex items-center gap-3 xl:gap-5 overflow-x-auto pt-1 md:pt-0 border-t md:border-t-0 border-[var(--border-subtle)]" aria-label="Analytical modules">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -414,6 +436,24 @@ export default function App() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
+            onClick={() => setCmdOpen(true)}
+            title="Quick Search (Ctrl+K)"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-xs transition-colors whitespace-nowrap"
+          >
+            <Search className="w-3.5 h-3.5 text-[var(--accent-red)]" />
+            <span className="hidden lg:inline font-mono text-[10.5px]">Ctrl+K</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setReplicateOpen(true)}
+            title="Replicate Manuscript Figures"
+            className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-xs transition-colors whitespace-nowrap"
+          >
+            <FlaskConical className="w-3.5 h-3.5 text-[var(--accent-red)]" />
+            <span className="hidden sm:inline">Replicate</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setCompareOpen(true)}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-xs transition-colors whitespace-nowrap"
           >
@@ -432,10 +472,11 @@ export default function App() {
             type="button"
             onClick={() => downloadManuscriptPackZip(sim, copulaFamily, customBasins, econometricsMode)}
             title="Export LaTeX tables, disclosures, audit JSON, and CSV contracts (.zip)"
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-xs transition-colors whitespace-nowrap"
+            className="hidden lg:inline-flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-xs transition-colors whitespace-nowrap"
           >
             <FileArchive className="w-3.5 h-3.5 text-[var(--accent-red)]" />
-            Manuscript Pack
+            <span className="hidden xl:inline">Manuscript Pack</span>
+            <span className="xl:hidden">Pack</span>
           </button>
           <button
             type="button"
@@ -639,6 +680,21 @@ export default function App() {
         isOpen={citeOpen}
         onClose={() => setCiteOpen(false)}
         basinName={sim.basin.name}
+      />
+
+      <ReviewerReplicationModal
+        isOpen={replicateOpen}
+        onClose={() => setReplicateOpen(false)}
+        onApplyReplication={handleApplyReplication}
+      />
+
+      <CommandPalette
+        isOpen={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        customBasins={customBasins}
+        onSelectBasin={handleBasinChange}
+        onSelectTab={setActiveTab}
+        onApplyReplication={handleApplyReplication}
       />
     </div>
   );

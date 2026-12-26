@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import {
+  compute4DVineMetrics,
   computeAllBasinsCopulaSummary,
   computeAndReturnPeriod,
   computeConditionalVineDensity,
-  computeVineTreeMetrics,
+  computeCopulaGofTable,
   getEffectiveCopulaTheta,
   WARMING_PROFILES,
 } from '../model/cascadeEngine';
@@ -51,6 +52,7 @@ export const CopulaView: React.FC<CopulaViewProps> = ({
 }) => {
   const [uCrit, setUCrit] = useState<number>(0.98);
   const [uTemp, setUTemp] = useState<number>(0.90);
+  const [uDoc, setUDoc] = useState<number>(0.85);
   const [probe, setProbe] = useState<{ u1: number; u2: number }>({ u1: 0.98, u2: 0.98 });
   const [latexCopied, setLatexCopied] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -63,26 +65,37 @@ export const CopulaView: React.FC<CopulaViewProps> = ({
 
   const vineMetrics = useMemo(
     () =>
-      computeVineTreeMetrics(
+      compute4DVineMetrics(
         copulaFamily,
         sim.basin,
         sim.params.riparianShare,
         sim.params.warmingScenario,
         uTemp,
+        uDoc,
         uCrit
       ),
-    [copulaFamily, sim.basin, sim.params.riparianShare, sim.params.warmingScenario, uTemp, uCrit]
+    [copulaFamily, sim.basin, sim.params.riparianShare, sim.params.warmingScenario, uTemp, uDoc, uCrit]
+  );
+
+  const gofRows = useMemo(
+    () =>
+      computeCopulaGofTable(
+        sim.basin,
+        sim.params.riparianShare,
+        sim.params.warmingScenario
+      ),
+    [sim.basin, sim.params.riparianShare, sim.params.warmingScenario]
   );
 
   const muTYr = 1 / 12;
   const benchRp = useMemo(
-    () => computeAndReturnPeriod(copulaFamily, uCrit, uCrit, vineMetrics.conditionalTheta, muTYr),
-    [copulaFamily, uCrit, vineMetrics.conditionalTheta]
+    () => computeAndReturnPeriod(copulaFamily, uCrit, uCrit, vineMetrics.theta4D, muTYr),
+    [copulaFamily, uCrit, vineMetrics.theta4D]
   );
 
   const probeRp = useMemo(
-    () => computeAndReturnPeriod(copulaFamily, probe.u1, probe.u2, vineMetrics.conditionalTheta, muTYr),
-    [copulaFamily, probe.u1, probe.u2, vineMetrics.conditionalTheta]
+    () => computeAndReturnPeriod(copulaFamily, probe.u1, probe.u2, vineMetrics.theta4D, muTYr),
+    [copulaFamily, probe.u1, probe.u2, vineMetrics.theta4D]
   );
 
   const basinSummaries = useMemo(
@@ -134,8 +147,8 @@ export const CopulaView: React.FC<CopulaViewProps> = ({
       const u2 = 1 - (py + 0.5) / h;
       for (let px = 0; px < w; px++) {
         const u1 = (px + 0.5) / w;
-        const { density } = computeConditionalVineDensity(copulaFamily, u1, u2, uTemp, effTheta);
-        const { cdf } = computeAndReturnPeriod(copulaFamily, u1, u2, vineMetrics.conditionalTheta, muTYr);
+        const { density } = computeConditionalVineDensity(copulaFamily, u1, u2, uTemp, effTheta * (1 + 0.24 * Math.max(0, (uDoc - 0.5) * 2)));
+        const { cdf } = computeAndReturnPeriod(copulaFamily, u1, u2, vineMetrics.theta4D, muTYr);
         const norm = Math.min(1, Math.log1p(density * 1.45) / Math.log1p(14));
 
         // Joint AND return-period contours (1, 2, 5, 10, 25 yr)
@@ -207,7 +220,7 @@ export const CopulaView: React.FC<CopulaViewProps> = ({
     ctx.strokeStyle = EDITORIAL_PALETTE.obsidian;
     ctx.lineWidth = 2;
     ctx.stroke();
-  }, [copulaFamily, effTheta, uCrit, uTemp, vineMetrics.conditionalTheta, probe]);
+  }, [copulaFamily, effTheta, uCrit, uTemp, uDoc, vineMetrics.theta4D, probe]);
 
   const handleCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -444,29 +457,44 @@ export const CopulaView: React.FC<CopulaViewProps> = ({
                 </div>
               </div>
 
-              {/* 3-Node C-Vine Tree Schematic (Low-Flow Q — Quality Spike — Water Temp T) */}
+              {/* 4D R-Vine Tree Schematic (Low-Flow Q — Water Temp T — DOC/TDS — Quality Spike) */}
               <div className="mt-3 p-3 bg-[#f9f8f4] border border-[#d6d3cb] rounded-xs">
-                <div className="flex items-center justify-between text-[10.5px] font-mono text-[#9a7332] font-bold uppercase tracking-wider mb-1.5">
-                  <span>3D C-Vine Slice (Conditioned on F₃ = {Math.round(uTemp * 100)}th pct)</span>
-                  <span>θ|T = {vineMetrics.conditionalTheta.toFixed(2)}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono text-[#9a7332] font-bold uppercase tracking-wider mb-1.5">
+                  <span>4D R-Vine (F₃ Temp={Math.round(uTemp * 100)}th · F₄ DOC={Math.round(uDoc * 100)}th)</span>
+                  <span>θ_4D = {vineMetrics.theta4D.toFixed(2)}</span>
                 </div>
-                <svg viewBox="0 0 420 76" className="w-full h-auto select-none" role="img" aria-label="3-node C-Vine dependency tree">
-                  <line x1={114} y1={34} x2={158} y2={34} stroke={EDITORIAL_PALETTE.prussianBlue} strokeWidth={1.8} />
-                  <line x1={262} y1={34} x2={306} y2={34} stroke={EDITORIAL_PALETTE.imperialClaret} strokeWidth={1.8} />
-                  <text x={136} y={24} textAnchor="middle" fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.prussianBlue}>
-                    τ={vineMetrics.tauFlowTemp.toFixed(2)}
-                  </text>
-                  <text x={284} y={24} textAnchor="middle" fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.imperialClaret}>
-                    τ={vineMetrics.tauQualTemp.toFixed(2)}
-                  </text>
-                  <rect x={10} y={20} width={104} height={28} rx={3} fill="#ffffff" stroke={EDITORIAL_PALETTE.alabasterBorder} />
-                  <text x={62} y={38} textAnchor="middle" fontSize={10} fontWeight={600} fill={EDITORIAL_PALETTE.obsidian}>Low-Flow (−Q)</text>
-                  <rect x={158} y={20} width={104} height={28} rx={3} fill="#ffffff" stroke={EDITORIAL_PALETTE.goldHairline} />
-                  <text x={210} y={38} textAnchor="middle" fontSize={10} fontWeight={700} fill={EDITORIAL_PALETTE.goldKicker}>Water Temp T</text>
-                  <rect x={306} y={20} width={104} height={28} rx={3} fill="#ffffff" stroke={EDITORIAL_PALETTE.alabasterBorder} />
-                  <text x={358} y={38} textAnchor="middle" fontSize={10} fontWeight={600} fill={EDITORIAL_PALETTE.obsidian}>Quality Spike</text>
-                  <text x={210} y={66} textAnchor="middle" fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.subtitleSlate}>
-                    τ(Q,Qual)={vineMetrics.tauFlowQual.toFixed(2)} · λ_U|T={vineMetrics.lambdaUConditional.toFixed(3)} · T_AND|T={vineMetrics.conditionalRpAndYr.toFixed(1)} yr
+                <div className="flex items-center gap-1.5 mb-2 text-[10.5px] font-mono text-[#475569]">
+                  <span>DOC F₄:</span>
+                  {[0.5, 0.85, 0.95].map((qd) => (
+                    <button
+                      key={qd}
+                      type="button"
+                      onClick={() => setUDoc(qd)}
+                      className={`px-1.5 py-0.5 rounded-xs border ${
+                        uDoc === qd ? 'bg-[#0f172a] text-white border-[#0f172a]' : 'bg-white border-[#d6d3cb]'
+                      }`}
+                    >
+                      {Math.round(qd * 100)}th
+                    </button>
+                  ))}
+                </div>
+                <svg viewBox="0 0 460 76" className="w-full h-auto select-none" role="img" aria-label="4-node R-Vine dependency tree">
+                  <line x1={88} y1={34} x2={122} y2={34} stroke={EDITORIAL_PALETTE.prussianBlue} strokeWidth={1.8} />
+                  <line x1={206} y1={34} x2={240} y2={34} stroke={EDITORIAL_PALETTE.burnishedGold} strokeWidth={1.8} />
+                  <line x1={324} y1={34} x2={358} y2={34} stroke={EDITORIAL_PALETTE.imperialClaret} strokeWidth={1.8} />
+                  <text x={105} y={24} textAnchor="middle" fontSize={8.5} className="font-mono" fill={EDITORIAL_PALETTE.prussianBlue}>{vineMetrics.tauFlowTemp.toFixed(2)}</text>
+                  <text x={223} y={24} textAnchor="middle" fontSize={8.5} className="font-mono" fill={EDITORIAL_PALETTE.burnishedGold}>{vineMetrics.tauDocTemp.toFixed(2)}</text>
+                  <text x={341} y={24} textAnchor="middle" fontSize={8.5} className="font-mono" fill={EDITORIAL_PALETTE.imperialClaret}>{vineMetrics.tauQualDoc.toFixed(2)}</text>
+                  <rect x={8} y={20} width={80} height={28} rx={3} fill="#ffffff" stroke={EDITORIAL_PALETTE.alabasterBorder} />
+                  <text x={48} y={38} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={EDITORIAL_PALETTE.obsidian}>Flow (−Q)</text>
+                  <rect x={122} y={20} width={84} height={28} rx={3} fill="#ffffff" stroke={EDITORIAL_PALETTE.goldHairline} />
+                  <text x={164} y={38} textAnchor="middle" fontSize={9.5} fontWeight={700} fill={EDITORIAL_PALETTE.goldKicker}>Temp T_w</text>
+                  <rect x={240} y={20} width={84} height={28} rx={3} fill="#ffffff" stroke={EDITORIAL_PALETTE.goldHairline} />
+                  <text x={282} y={38} textAnchor="middle" fontSize={9.5} fontWeight={700} fill={EDITORIAL_PALETTE.burnishedGold}>DOC / TDS</text>
+                  <rect x={358} y={20} width={94} height={28} rx={3} fill="#ffffff" stroke={EDITORIAL_PALETTE.alabasterBorder} />
+                  <text x={405} y={38} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={EDITORIAL_PALETTE.obsidian}>Qual Spike</text>
+                  <text x={230} y={66} textAnchor="middle" fontSize={9.5} className="font-mono" fill={EDITORIAL_PALETTE.subtitleSlate}>
+                    τ(Q,Qual)={vineMetrics.tauFlowQual.toFixed(2)} · λ_U(4D)={vineMetrics.lambdaU4D.toFixed(3)} · T_AND(4D)={vineMetrics.rpAnd4DYr.toFixed(1)} yr
                   </text>
                 </svg>
               </div>
@@ -710,6 +738,48 @@ export const CopulaView: React.FC<CopulaViewProps> = ({
             </EditorialFigure>
           </div>
         </div>
+
+        {/* PANEL D: Formal Copula Model Selection & Goodness-of-Fit Table */}
+        <EditorialFigure
+          kicker="AQUACASCADE · MODEL SELECTION & GOODNESS-OF-FIT"
+          title={`Copula Family Comparison & Cramér–von Mises Diagnostics — ${sim.basin.name}`}
+          subtitle="Information criteria (AIC, BIC) and Cramér–von Mises (CvM) bootstrap p-values comparing symmetric, lower-tail, bivariate EVT, and 4D R-Vine specifications."
+          sourceNote="Source: AquaCascade R VineCopula GoF Contract"
+          methodNote="Best-fitting specification highlighted"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b-2 border-[#0f172a] bg-[#f9f8f4] text-[#475569] font-mono">
+                  <th className="py-2 px-3 text-left">Copula Specification</th>
+                  <th className="py-2 px-3 text-right">LogLik</th>
+                  <th className="py-2 px-3 text-right">AIC</th>
+                  <th className="py-2 px-3 text-right">BIC</th>
+                  <th className="py-2 px-3 text-right">CvM Stat</th>
+                  <th className="py-2 px-3 text-right">p-value</th>
+                  <th className="py-2 px-3 text-right">λ_U (98th)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e2e8f0] tabular-nums">
+                {gofRows.map((row) => (
+                  <tr key={row.family} className={row.bestFit ? 'bg-[#f9f8f4] font-semibold' : ''}>
+                    <td className="py-2 px-3 text-[#0f172a]">
+                      {row.label} {row.bestFit && <span className="ml-1 text-[10px] font-mono text-[#9a7332]">★ BEST</span>}
+                    </td>
+                    <td className="py-2 px-3 text-right font-mono">{row.logLik.toFixed(1)}</td>
+                    <td className="py-2 px-3 text-right font-mono">{row.aic.toFixed(1)}</td>
+                    <td className="py-2 px-3 text-right font-mono">{row.bic.toFixed(1)}</td>
+                    <td className="py-2 px-3 text-right font-mono">{row.cvmStat.toFixed(3)}</td>
+                    <td className="py-2 px-3 text-right font-mono" style={{ color: row.cvmPValue >= 0.1 ? EDITORIAL_PALETTE.emeraldTeal : EDITORIAL_PALETTE.imperialClaret }}>
+                      {row.cvmPValue.toFixed(2)}
+                    </td>
+                    <td className="py-2 px-3 text-right font-mono">{row.lambdaU.toFixed(3)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </EditorialFigure>
       </div>
     </div>
   );

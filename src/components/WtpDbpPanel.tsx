@@ -54,11 +54,13 @@ export const WtpDbpPanel: React.FC<WtpDbpPanelProps> = ({ sim, activeMonth }) =>
         </div>
 
         <div className="p-3 bg-[#f9f8f4] border border-[#d6d3cb] rounded-xs">
-          <div className="text-[10.5px] font-mono uppercase text-[#64748b]">Health Burden</div>
-          <div className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0f172a]">
-            {wtp.dalysPerYear.toLocaleString()} <span className="text-xs font-normal text-[#475569]">DALYs/yr</span>
+          <div className="text-[10.5px] font-mono uppercase text-[#64748b]">QMRA &amp; DBP Dual Risk</div>
+          <div className="mt-1 text-base font-bold font-mono tabular-nums text-[#0f172a]">
+            {wtp.qmraAnnualRisk.toExponential(1)} <span className="text-[10.5px] font-normal text-[#475569]">QMRA/yr</span>
           </div>
-          <div className="text-[11px] text-[#475569] mt-0.5">Resuspension: {pt.resuspensionFactor.toFixed(2)}×</div>
+          <div className="text-[11px] text-[#475569] mt-0.5">
+            DBP ECR: {wtp.dbpExcessCancerRisk.toExponential(1)} · {wtp.dalysPerYear.toLocaleString()} DALYs/yr
+          </div>
         </div>
       </div>
 

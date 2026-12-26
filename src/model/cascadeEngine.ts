@@ -259,16 +259,21 @@ function solveNetwork(
       const residenceThermalBoost = params.velocityMode === 'leopold' ? Math.min(1.45, Math.max(0.85, tauDays / 0.72)) : 1.0;
       const waterTempC = Math.min(39.0, Math.max(1.0, tMix + kHeat * residenceThermalBoost * (airT - tMix)));
 
-      // 3. Coupled unsteady advection-dispersion-reaction + hyporheic storage & first-flush resuspension
+      // 3. Coupled unsteady advection-dispersion-reaction + hyporheic storage & Partheniades-Krone resuspension
       const pointMult = reach.baseLoadTds;
       const nonpointMult = reach.baseLoadNitrate;
       const relRunoffForLoad = phase === 'First-Flush' ? Math.max(relQ, runoffPulseRatio) : relQ;
       // Hyporheic transient storage exchange damps reactive decay slightly during high-velocity pulses
       const hyporheicExchange = 0.08 * Math.min(2.0, tauDays);
-      // Shear-stress-driven benthic biofilm & sediment resuspension during post-drought first-flush
+      // Partheniades-Krone bed shear stress (Pa) and critical shear threshold (0.28 Pa)
+      const tauCritPa = 0.28;
+      const bedShearPa = Number(
+        (0.18 * effectiveVelocityMs * effectiveVelocityMs * Math.pow(Math.max(0.4, relRunoffForLoad), 0.45)).toFixed(3)
+      );
+      const excessShear = Math.max(0, bedShearPa / tauCritPa - 1);
       const resuspensionFactor =
         phase === 'First-Flush'
-          ? 1.0 + 0.55 * Math.min(1.8, (effectiveDrySpell / 60) * (params.firstFlushRunoffMm / 45))
+          ? 1.0 + 0.42 * Math.min(2.2, (0.45 + excessShear) * (effectiveDrySpell / 55))
           : 1.0;
 
       const solveConstituent = (key: 'tds' | 'nitrate' | 'pathogen') => {
@@ -369,6 +374,7 @@ function solveNetwork(
         pathogenIdx: pathogenRes.conc,
         docMgL,
         resuspensionFactor,
+        bedShearPa,
         etaTds,
         etaNitrate,
         etaPathogen,
@@ -438,6 +444,7 @@ function solveNetwork(
       pathogenIdx: outlet.pathogenIdx,
       docMgL: outlet.docMgL,
       resuspensionFactor: outlet.resuspensionFactor,
+      bedShearPa: outlet.bedShearPa,
       treatabilityEta: outlet.treatabilityEta,
       physScarcityIdx: outlet.physScarcityIdx,
       usableScarcityIdx: outlet.usableScarcityIdx,
@@ -1407,6 +1414,17 @@ export function computeWtpProcessMetrics(input: {
   // Disability-Adjusted Life Years (DALYs/yr) from compound waterborne burden
   const dalysPerYear = Math.round(populationMillions * 145 * Math.max(0.1, compoundBurden));
 
+  // Quantitative Microbial Risk Assessment (QMRA) Beta-Poisson annual probability of infection (WHO target <= 1e-4)
+  const logRemoval = treatmentTier === 'advanced' ? 4.8 : treatmentTier === 'conventional' ? 3.2 : 1.7;
+  const residualPathogenDose = Math.max(1e-6, (pathogenIdx * 0.12) * Math.pow(10, -logRemoval) * (1 + 0.08 * Math.max(0, 3.0 - chlorineDoseMgL)));
+  const alphaBp = 0.145;
+  const n50Bp = 22.0;
+  const pInfDaily = 1 - Math.pow(1 + residualPathogenDose * (Math.pow(2, 1 / alphaBp) - 1) / n50Bp, -alphaBp);
+  const qmraAnnualRisk = Number(Math.min(0.99, Math.max(1e-7, 1 - Math.pow(1 - pInfDaily, 365))).toExponential(2));
+
+  // DBP Excess Lifetime Cancer Risk (EPA benchmark 1e-4): slope factor ~ 6.2e-7 per ug/L THM + 4.8e-7 per ug/L HAA
+  const dbpExcessCancerRisk = Number((thmUgL * 6.2e-7 + haaUgL * 4.8e-7).toExponential(2));
+
   return {
     coagulantDoseMgL: Number(coagulantDoseMgL.toFixed(1)),
     membraneEnergyKwhM3: Number(membraneEnergyKwhM3.toFixed(2)),
@@ -1420,6 +1438,8 @@ export function computeWtpProcessMetrics(input: {
     epaHaaExceedance: haaUgL > 60,
     annualUtilityCostUsdM: Number(annualUtilityCostUsdM.toFixed(1)),
     dalysPerYear,
+    qmraAnnualRisk,
+    dbpExcessCancerRisk,
   };
 }
 

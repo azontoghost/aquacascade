@@ -114,6 +114,7 @@ export interface ReachStepState {
   pathogenIdx: number;
   docMgL: number;
   resuspensionFactor: number;
+  bedShearPa: number;
   etaTds: number;
   etaNitrate: number;
   etaPathogen: number;
@@ -142,6 +143,7 @@ export interface BasinTimeSeriesPoint {
   pathogenIdx: number;
   docMgL: number;
   resuspensionFactor: number;
+  bedShearPa: number;
   treatabilityEta: number;
   physScarcityIdx: number;
   usableScarcityIdx: number;
@@ -167,6 +169,8 @@ export interface WtpProcessMetrics {
   epaHaaExceedance: boolean;
   annualUtilityCostUsdM: number;
   dalysPerYear: number;
+  qmraAnnualRisk: number;
+  dbpExcessCancerRisk: number;
 }
 
 export interface HypothesisStatus {

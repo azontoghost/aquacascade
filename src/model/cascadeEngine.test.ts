@@ -150,6 +150,12 @@ describe('AquaCascade v2.0.0 Water Research Novel Models', () => {
     expect(hotHighDoc.haaUgL).toBeGreaterThan(coolLowDoc.haaUgL);
     expect(hotHighDoc.whoThmExceedance).toBe(true);
     expect(hotHighDoc.opexSurgePct).toBeGreaterThan(coolLowDoc.opexSurgePct);
+    expect(hotHighDoc.qmraAnnualRisk).toBeGreaterThan(0);
+    expect(hotHighDoc.qmraAnnualRisk).toBeLessThanOrEqual(1);
+    expect(hotHighDoc.dbpExcessCancerRisk).toBeGreaterThan(coolLowDoc.dbpExcessCancerRisk);
+
+    const sim = runCascadeSimulation(BASE_PARAMS);
+    expect(sim.outletSeries[14].bedShearPa).toBeGreaterThan(0);
   });
 
   it('computes valid Sobol global sensitivity indices (STi >= Si >= 0)', () => {

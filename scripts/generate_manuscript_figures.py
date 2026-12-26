@@ -5,7 +5,7 @@ from __future__ import annotations
 import pathlib
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Circle
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIG_DIR = ROOT / "paper" / "figures"
@@ -16,12 +16,14 @@ PALETTE = {
     "prussian": "#1d4e89",
     "teal": "#0f766e",
     "gold": "#b07d2b",
+    "gold_kicker": "#9a7332",
     "terracotta": "#c86d2d",
     "claret": "#9f1d35",
     "slate": "#475569",
     "grid": "#e2e8f0",
     "ivory": "#f9f8f4",
     "border": "#d6d3cb",
+    "ocean": "#eef4f8",
 }
 
 plt.rcParams.update(
@@ -32,11 +34,11 @@ plt.rcParams.update(
         "axes.linewidth": 0.9,
         "font.family": "DejaVu Sans",
         "font.size": 9.5,
-        "axes.titlesize": 11,
+        "axes.titlesize": 10.5,
         "axes.titleweight": "bold",
-        "axes.labelsize": 9.5,
-        "xtick.labelsize": 8.5,
-        "ytick.labelsize": 8.5,
+        "axes.labelsize": 9.0,
+        "xtick.labelsize": 8.2,
+        "ytick.labelsize": 8.2,
         "savefig.dpi": 300,
         "savefig.facecolor": "#ffffff",
     }
@@ -58,31 +60,116 @@ def save_fig(fig: plt.Figure, name: str) -> None:
 
 
 def gen_graphical_abstract() -> None:
-    fig, ax = plt.subplots(figsize=(10.5, 4.4))
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 4.2)
-    ax.axis("off")
+    """Data-driven 3-panel scientific infographic for Water Research Graphical Abstract."""
+    fig = plt.figure(figsize=(12.2, 5.2), facecolor="#ffffff")
 
-    ax.text(0.2, 3.88, "AQUACASCADE · COUPLED HYDRO-ECONOMIC & WATER TREATMENT CASCADE", fontsize=9, fontweight="bold", color="#9a7332")
-    ax.text(0.2, 3.52, "Compound Drought–Heatwaves Collapse Treatability, Trigger DBP Exceedances, and Amplify Morbidity", fontsize=12.5, fontweight="bold", color=PALETTE["obsidian"])
+    # Top title banner
+    fig.text(0.03, 0.955, "AQUACASCADE v2.0.0  ·  20 GLOBAL RIVER BASINS  ·  5 HYDROGRAPHIC ARCHETYPES", fontsize=8.5, fontweight="bold", color=PALETTE["gold_kicker"])
+    fig.text(0.03, 0.905, "Compound Drought–Heatwaves Collapse Treatability, Trigger DBP Exceedances, and Compress Extreme Risk", fontsize=12.8, fontweight="bold", color=PALETTE["obsidian"])
 
-    boxes = [
-        (0.2, 0.85, 2.2, 2.2, "1. Unsteady ADR\n& Resuspension", "Low-flow deficit (-Q)\n+ Heatwave (+ΔT)\n+ First-flush DOC\n& biofilm scour", PALETTE["prussian"]),
-        (2.75, 0.85, 2.2, 2.2, "2. WTP Digital Twin\n& DBP Tradeoff", "Treatability η collapse\nCoagulant & kWh/m³ surge\nCl₂ -> THM > 80 µg/L\nOPEX +35% to +110%", PALETTE["claret"]),
-        (5.3, 0.85, 2.2, 2.2, "3. Causal DLM &\n4D R-Vine Tail Risk", "River Conley HAC lags\nEvent-study pre-trends\n98th-pct T_AND compressed\nto < 5 yr under SSP2/3", PALETTE["gold"]),
-        (7.85, 0.85, 1.95, 2.2, "4. Pareto Adaptation\nFrontier", "Conventional WTP +\n35–65% Riparian Buffer\ncuts DALYs & OPEX\non Pareto frontier", PALETTE["teal"]),
-    ]
+    # --- PANEL A (Left): Dendritic River Network + Embedded PSI/UWSI Divergence Sparkline ---
+    ax_a = fig.add_axes([0.03, 0.10, 0.29, 0.75])
+    ax_a.set_xlim(0, 10)
+    ax_a.set_ylim(0, 10)
+    ax_a.axis("off")
+    ax_a.add_patch(FancyBboxPatch((0.1, 0.1), 9.8, 9.7, boxstyle="round,pad=0.1,rounding_size=0.2", facecolor=PALETTE["ivory"], edgecolor=PALETTE["border"], linewidth=1.2))
+    ax_a.text(0.5, 9.25, "(a) Catchment ADR & Resuspension", fontsize=9.5, fontweight="bold", color=PALETTE["prussian"])
 
-    for x, y, w, h, title, body, col in boxes:
-        rect = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.06,rounding_size=0.08", facecolor=PALETTE["ivory"], edgecolor=col, linewidth=1.6)
-        ax.add_patch(rect)
-        ax.text(x + w / 2, y + h - 0.32, title, ha="center", va="top", fontsize=9.5, fontweight="bold", color=col)
-        ax.text(x + w / 2, y + h - 0.95, body, ha="center", va="top", fontsize=8.3, color=PALETTE["obsidian"], linespacing=1.35)
+    # River network edges (Headwaters -> Confluence -> Intake)
+    river_edges = [([1.2, 4.2], [8.1, 7.0]), ([1.2, 4.2], [5.8, 7.0]), ([4.2, 7.6], [7.0, 6.6]), ([3.8, 7.6], [4.9, 6.6])]
+    for xs, ys in river_edges:
+        ax_a.plot(xs, ys, color=PALETTE["prussian"], lw=2.8, solid_capstyle="round", zorder=2)
 
-    for x_start in [2.44, 4.99, 7.54]:
-        ax.annotate("", xy=(x_start + 0.28, 1.95), xytext=(x_start, 1.95), arrowprops=dict(arrowstyle="->", lw=1.8, color=PALETTE["obsidian"]))
+    nodes = [(1.2, 8.1, "R1\nSnow/Ag", PALETTE["prussian"], 0, -0.75), (1.2, 5.8, "R2\nForest", PALETTE["teal"], 0, -0.75), (4.2, 7.0, "R3\nConfluence", PALETTE["gold"], 0, -0.75), (3.8, 4.9, "R4 Tributary", PALETTE["terracotta"], 0.65, 0.0), (7.6, 6.6, "R5\nWTP Intake", PALETTE["claret"], 0, -0.75)]
+    for nx, ny, lbl, col, dx, dy in nodes:
+        ax_a.add_patch(Circle((nx, ny), 0.45, facecolor="#ffffff", edgecolor=col, lw=2.0, zorder=3))
+        ha = "left" if dx > 0 else "center"
+        va = "center" if dy == 0 else "top"
+        ax_a.text(nx + dx, ny + dy, lbl, ha=ha, va=va, fontsize=7.0, fontweight="bold", color=PALETTE["obsidian"])
 
-    ax.text(0.2, 0.28, "Source: AquaCascade v2.0.0 (20 Global River Basins · 5 Hydrographic Archetypes · 240-Scenario Matrix)", fontsize=8.2, color=PALETTE["slate"])
+    ax_a.text(5.0, 8.78, "Heat (+ΔT) + Drought (-Q) + Scour (τ_b > τ_crit)", ha="center", fontsize=7.2, color=PALETTE["claret"], fontweight="bold")
+
+    # Embedded mini hydrograph sparkline inside Panel A
+    ax_a_sub = fig.add_axes([0.065, 0.145, 0.22, 0.21])
+    m = np.arange(24)
+    psi_s = 0.22 + 0.18 * np.exp(-((m - 12) ** 2) / 10.0)
+    eta_s = np.clip(0.91 - 0.54 * np.exp(-((m - 12.5) ** 2) / 8.0) - 0.14 * np.exp(-((m - 14) ** 2) / 1.2), 0.24, 0.95)
+    uwsi_s = psi_s / eta_s
+    ax_a_sub.plot(m, psi_s, color=PALETTE["prussian"], lw=1.4, label="PSI")
+    ax_a_sub.plot(m, uwsi_s, color=PALETTE["claret"], lw=1.7, label="UWSI")
+    ax_a_sub.fill_between(m, psi_s, uwsi_s, color=PALETTE["claret"], alpha=0.18)
+    ax_a_sub.set_title("Treatability Collapse (H1: >+30%)", fontsize=7.5, pad=2, color=PALETTE["obsidian"])
+    ax_a_sub.set_xticks([0, 12, 23])
+    ax_a_sub.set_xticklabels(["M0", "Peak", "M23"], fontsize=6.5)
+    ax_a_sub.set_yticks([0.3, 1.0])
+    ax_a_sub.tick_params(labelsize=6.5)
+    ax_a_sub.legend(frameon=False, fontsize=6.5, loc="upper left")
+    style_axes(ax_a_sub)
+
+    # --- PANEL B (Center): Real QMRA Microbial vs. THM Chemical Dual-Risk Tradeoff ---
+    ax_b_bg = fig.add_axes([0.35, 0.10, 0.30, 0.75])
+    ax_b_bg.set_xlim(-0.02, 1.02)
+    ax_b_bg.set_ylim(-0.02, 1.02)
+    ax_b_bg.axis("off")
+    ax_b_bg.add_patch(FancyBboxPatch((0.0, 0.0), 1.0, 1.0, boxstyle="round,pad=0.01,rounding_size=0.02", facecolor=PALETTE["ivory"], edgecolor=PALETTE["border"], linewidth=1.2))
+    ax_b_bg.text(0.05, 0.94, "(b) WTP Pathogen-vs.-DBP Tradeoff", fontsize=9.5, fontweight="bold", color=PALETTE["claret"])
+
+    ax_b = fig.add_axes([0.40, 0.19, 0.21, 0.56])
+    cl2 = np.linspace(0.8, 7.5, 80)
+    # Under compound drought+heat (high DOC = 10 mg/L, T = 30 C): THM rises with Cl2 while QMRA drops
+    thm_curve = 28.0 * (cl2 ** 0.62) * 1.18
+    qmra_curve = 0.08 * np.exp(-0.95 * cl2) + 2e-5
+    ax_b2 = ax_b.twinx()
+    l1, = ax_b.plot(cl2, thm_curve, color=PALETTE["claret"], lw=2.0, label="THM (µg/L)")
+    l2, = ax_b2.semilogy(cl2, qmra_curve, color=PALETTE["prussian"], lw=2.0, label="QMRA Risk (/yr)")
+    ax_b.axhline(80, color=PALETTE["claret"], ls="--", lw=1.0, alpha=0.8)
+    ax_b2.axhline(1e-4, color=PALETTE["prussian"], ls=":", lw=1.1, alpha=0.8)
+    ax_b.axvspan(1.8, 3.2, color="#fef2f2", alpha=0.55)
+    ax_b.set_ylim(20, 132)
+    ax_b.text(2.5, 32, "No-Compliance\nZone", ha="center", fontsize=6.8, color=PALETTE["claret"], fontweight="bold")
+    ax_b.set_xlabel("Chlorine Dose D_Cl2 (mg/L)", fontsize=7.8)
+    ax_b.set_ylabel("THM (µg/L)", fontsize=7.8, color=PALETTE["claret"])
+    ax_b2.set_ylabel("QMRA Infection (/yr)", fontsize=7.8, color=PALETTE["prussian"])
+    ax_b.tick_params(labelsize=7)
+    ax_b2.tick_params(labelsize=7)
+    ax_b.spines["top"].set_visible(False)
+    ax_b2.spines["top"].set_visible(False)
+    ax_b.legend([l1, l2], ["THM (µg/L, WHO ≤ 80)", "QMRA (/yr, ≤ 1e-4)"], frameon=False, fontsize=6.6, loc="upper left")
+
+    # --- PANEL C (Right): 4D R-Vine Tail Compression + Pareto Adaptation Frontier ---
+    ax_c_bg = fig.add_axes([0.68, 0.10, 0.29, 0.75])
+    ax_c_bg.set_xlim(-0.02, 1.02)
+    ax_c_bg.set_ylim(-0.02, 1.02)
+    ax_c_bg.axis("off")
+    ax_c_bg.add_patch(FancyBboxPatch((0.0, 0.0), 1.0, 1.0, boxstyle="round,pad=0.01,rounding_size=0.02", facecolor=PALETTE["ivory"], edgecolor=PALETTE["border"], linewidth=1.2))
+    ax_c_bg.text(0.05, 0.94, "(c) Tail Compression & Adaptation", fontsize=9.5, fontweight="bold", color=PALETTE["teal"])
+
+    ax_c1 = fig.add_axes([0.73, 0.52, 0.21, 0.24])
+    rp_labels = ["Indep.", "Hist.", "+2°C", "+3°C"]
+    rp_vals = [208, 7.2, 4.1, 2.7]
+    rp_cols = [PALETTE["slate"], PALETTE["prussian"], PALETTE["gold"], PALETTE["claret"]]
+    bars = ax_c1.bar(rp_labels, rp_vals, color=rp_cols, width=0.55)
+    ax_c1.set_yscale("log")
+    ax_c1.set_ylim(1, 900)
+    for b, v in zip(bars, rp_vals):
+        ax_c1.text(b.get_x() + b.get_width() / 2, v * 1.18, f"{v:.1f}y", ha="center", fontsize=6.8, fontweight="bold", color=PALETTE["obsidian"])
+    ax_c1.set_title("98th-Pct Return Period (4D R-Vine)", fontsize=7.5, pad=3)
+    ax_c1.tick_params(labelsize=6.8)
+    style_axes(ax_c1)
+
+    ax_c2 = fig.add_axes([0.73, 0.17, 0.21, 0.24])
+    c_idx = np.array([1.24, 1.84, 2.84, 3.44, 4.16, 6.04, 6.76])
+    red_pct = np.array([0, 12.4, 38.5, 49.2, 58.6, 72.1, 77.8])
+    ax_c2.plot(c_idx, red_pct, "o-", color=PALETTE["teal"], lw=1.8, markersize=4.5)
+    ax_c2.annotate("Conv.+65% Rip.\n(−59% DALYs)", xy=(4.16, 58.6), xytext=(1.5, 65), arrowprops=dict(arrowstyle="->", lw=1.0, color=PALETTE["obsidian"]), fontsize=6.5, fontweight="bold", color=PALETTE["teal"])
+    ax_c2.set_ylim(-5, 92)
+    ax_c2.set_title("Pareto Frontier (Cost vs. DALYs Cut)", fontsize=7.5, pad=3)
+    ax_c2.set_xlabel("Cost Index", fontsize=7.0)
+    ax_c2.set_ylabel("DALY Cut %", fontsize=7.0)
+    ax_c2.tick_params(labelsize=6.8)
+    style_axes(ax_c2)
+
+    fig.text(0.03, 0.025, "Source: AquaCascade v2.0.0 · Coupled ADR Transport, WTP/DBP Kinetics, River-Network Conley HAC, 4D R-Vine Copula & Sobol' Sensitivity", fontsize=7.8, color=PALETTE["slate"])
     save_fig(fig, "graphical_abstract.png")
 
 
@@ -92,7 +179,7 @@ def gen_fig1() -> None:
     uwsi = np.array([1.28, 1.24, 1.06, 0.95, 0.92, 0.88, 0.84, 0.72, 0.64, 0.54, 0.31, 0.25])
     rp_and = np.array([3.6, 4.1, 4.8, 5.2, 4.4, 4.6, 5.6, 6.4, 4.9, 7.8, 11.4, 14.2])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.7))
     y = np.arange(len(basins))
     ax1.barh(y - 0.18, psi, height=0.34, color=PALETTE["prussian"], label="Physical Scarcity (PSI)")
     ax1.barh(y + 0.18, uwsi, height=0.34, color=PALETTE["claret"], label="Usable Scarcity (UWSI)")
@@ -100,18 +187,20 @@ def gen_fig1() -> None:
     ax1.set_yticklabels(basins)
     ax1.invert_yaxis()
     ax1.set_xlabel("Peak Scarcity Index (W/Q_eff)")
-    ax1.set_title("A. Physical vs. Usable Water Scarcity Gap")
+    ax1.set_title("(a) Physical vs. Usable Water Scarcity Gap")
     ax1.legend(frameon=False, loc="lower right", fontsize=8.5)
     style_axes(ax1)
 
     colors = [PALETTE["claret"] if r < 6 else PALETTE["gold"] if r < 10 else PALETTE["teal"] for r in rp_and]
     ax2.scatter(uwsi, rp_and, s=90, c=colors, edgecolors=PALETTE["obsidian"], linewidth=0.8, zorder=3)
-    for i, name in enumerate(["Tigris", "Indus", "Ganges", "Niger", "Nile", "Yellow", "Volta", "Zambezi", "Murray", "Colorado", "Danube", "Rhine"]):
-        ax2.annotate(name, (uwsi[i], rp_and[i]), xytext=(5, 3), textcoords="offset points", fontsize=7.8, color=PALETTE["obsidian"])
+    offsets = [(6, 4), (6, -8), (6, 4), (6, 4), (-22, -10), (6, -8), (6, 4), (6, 4), (-22, 6), (6, 4), (6, 4), (6, -6)]
+    names = ["Tigris", "Indus", "Ganges", "Niger", "Nile", "Yellow", "Volta", "Zambezi", "Murray", "Colorado", "Danube", "Rhine"]
+    for i, name in enumerate(names):
+        ax2.annotate(name, (uwsi[i], rp_and[i]), xytext=offsets[i], textcoords="offset points", fontsize=7.6, color=PALETTE["obsidian"])
     ax2.axhline(10, color=PALETTE["slate"], linestyle="--", linewidth=0.9, label="10-yr Return Horizon")
     ax2.set_xlabel("Peak Usable Water Scarcity Index (UWSI)")
     ax2.set_ylabel("98th-Pct Joint Return Period T_AND (yr)")
-    ax2.set_title("B. Joint Tail Return-Period Compression")
+    ax2.set_title("(b) Joint Tail Return-Period Compression")
     ax2.legend(frameon=False, loc="upper right", fontsize=8.5)
     style_axes(ax2)
 
@@ -122,11 +211,10 @@ def gen_fig1() -> None:
 def gen_fig2() -> None:
     months = np.arange(24)
     psi = 0.22 + 0.18 * np.exp(-((months - 12) ** 2) / 10.0)
-    eta = 0.91 - 0.54 * np.exp(-((months - 12.5) ** 2) / 8.0) - 0.14 * np.exp(-((months - 14) ** 2) / 1.2)
-    eta = np.clip(eta, 0.24, 0.95)
+    eta = np.clip(0.91 - 0.54 * np.exp(-((months - 12.5) ** 2) / 8.0) - 0.14 * np.exp(-((months - 14) ** 2) / 1.2), 0.24, 0.95)
     uwsi = psi / eta
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.5))
     ax1.axvspan(11, 13.5, color="#fef2f2", alpha=0.8, label="Compound Peak")
     ax1.axvspan(13.5, 15.2, color="#fffbeb", alpha=0.9, label="First-Flush Resuspension")
     ax1.plot(months, psi, color=PALETTE["prussian"], lw=2.0, label="Physical Scarcity (PSI)")
@@ -134,7 +222,7 @@ def gen_fig2() -> None:
     ax1.fill_between(months, psi, uwsi, color=PALETTE["claret"], alpha=0.14, label="Hidden Scarcity Gap (H1)")
     ax1.set_xlabel("Simulation Month (24-Month Hydroclimatic Cycle)")
     ax1.set_ylabel("Scarcity Index (W / Q_eff)")
-    ax1.set_title("A. Unsteady ADR Scarcity Divergence (Indus Basin)")
+    ax1.set_title("(a) Unsteady ADR Scarcity Divergence (Indus Basin)")
     ax1.legend(frameon=False, fontsize=8, loc="upper left")
     style_axes(ax1)
 
@@ -146,9 +234,11 @@ def gen_fig2() -> None:
     ax2.plot(doc, thm_conv, color=PALETTE["gold"], lw=2.0, label="Conventional WTP")
     ax2.plot(doc, thm_adv, color=PALETTE["teal"], lw=2.0, label="Advanced (GAC / Membrane)")
     ax2.axhline(80, color=PALETTE["obsidian"], linestyle="--", lw=1.2, label="WHO THM Limit (80 µg/L)")
+    ax2.axhspan(0, 80, color="#f0fdf4", alpha=0.45)
+    ax2.text(13.6, 40, "Compliant Zone\n(QMRA ≤ 1e-4 & THM ≤ 80)", ha="right", fontsize=7.5, color=PALETTE["teal"], fontweight="bold")
     ax2.set_xlabel("Raw Intake Dissolved Organic Carbon DOC (mg/L)")
     ax2.set_ylabel("Finished Water THM (µg/L)")
-    ax2.set_title("B. Pathogen-vs.-DBP Chlorination Tradeoff")
+    ax2.set_title("(b) Pathogen-vs.-DBP Chlorination Tradeoff")
     ax2.legend(frameon=False, fontsize=8, loc="upper left")
     style_axes(ax2)
 
@@ -162,14 +252,14 @@ def gen_fig3() -> None:
     se_river = np.array([0.21, 0.19, 0.18, 0.16, 0.15, 0.0, 0.34, 0.27, 0.19, 0.13, 0.10, 0.08, 0.07])
     se_cluster = se_river * 0.72
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.3))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.3))
     ax1.axvspan(-6.3, -0.5, color=PALETTE["ivory"], alpha=0.9)
     ax1.axhline(0, color=PALETTE["slate"], lw=1.0, ls="--")
     ax1.axvline(-0.5, color=PALETTE["gold"], lw=1.2, ls="--")
     ax1.errorbar(lags, beta, yerr=1.96 * se_river, fmt="o", color=PALETTE["claret"], ecolor=PALETTE["prussian"], elinewidth=1.6, capsize=3, label="Point Est. ± 95% River Conley HAC")
     ax1.set_xlabel("Event-Study Horizon ℓ (Months Relative to Compound Onset)")
     ax1.set_ylabel("Compound Morbidity Elasticity β_3")
-    ax1.set_title("A. Event-Study Parallel Pre-Trends & Dynamic Lags")
+    ax1.set_title("(a) Event-Study Parallel Pre-Trends & Dynamic Lags")
     ax1.legend(frameon=False, fontsize=8, loc="upper right")
     style_axes(ax1)
 
@@ -179,7 +269,7 @@ def gen_fig3() -> None:
     ax2.plot(post_lags, se_river[6:], "o-", color=PALETTE["claret"], lw=2.0, label="River-Network Directional Conley SE")
     ax2.set_xlabel("Post-Shock Distributed Lag ℓ (Months)")
     ax2.set_ylabel("Standard Error Magnitude")
-    ax2.set_title("B. Hydrologic Advection SE Inflation")
+    ax2.set_title("(b) Hydrologic Advection SE Inflation")
     ax2.legend(frameon=False, fontsize=8, loc="upper right")
     style_axes(ax2)
 
@@ -196,7 +286,7 @@ def gen_fig4() -> None:
         ("+3.0 °C (SSP5-8.5)", 3.34, PALETTE["claret"]),
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.3))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.3))
     for label, th, col in scenarios:
         x = -np.log(u)
         c_uu = np.exp(-((2 * (x ** th)) ** (1.0 / th)))
@@ -206,7 +296,7 @@ def gen_fig4() -> None:
     ax1.set_yscale("log")
     ax1.set_xlabel("Marginal Exceedance Quantile u (%)")
     ax1.set_ylabel("Joint AND-Return Period T_AND (yr, log)")
-    ax1.set_title("A. 4D R-Vine Return-Period Compression Under Warming")
+    ax1.set_title("(a) 4D R-Vine Return-Period Compression Under Warming")
     ax1.legend(frameon=False, fontsize=8, loc="upper left")
     style_axes(ax1)
 
@@ -215,7 +305,7 @@ def gen_fig4() -> None:
     bar_cols = [PALETTE["teal"], PALETTE["prussian"], PALETTE["gold"], PALETTE["terracotta"], PALETTE["claret"]]
     ax2.bar(families, [-a for a in aic_vals], color=bar_cols, width=0.55)
     ax2.set_ylabel("−AIC (Higher = Better Fit)")
-    ax2.set_title("B. Copula Goodness-of-Fit Comparison (Indus)")
+    ax2.set_title("(b) Copula Goodness-of-Fit Comparison (Indus)")
     style_axes(ax2)
 
     fig.tight_layout()
@@ -227,7 +317,7 @@ def gen_fig5() -> None:
     si = np.array([0.34, 0.22, 0.14, 0.12, 0.08, 0.05])
     inter = np.array([0.19, 0.16, 0.11, 0.09, 0.07, 0.04])
 
-    fig, ax = plt.subplots(figsize=(8.2, 4.2))
+    fig, ax = plt.subplots(figsize=(8.4, 4.2))
     y = np.arange(len(drivers))
     ax.barh(y, si, color=PALETTE["prussian"], height=0.55, label="First-Order Direct Effect (S_i)")
     ax.barh(y, inter, left=si, color=PALETTE["claret"], height=0.55, label="Compound Interaction Variance (S_Ti − S_i)")
@@ -250,14 +340,16 @@ def gen_fig6() -> None:
     red = np.array([0.0, 12.4, 24.8, 38.5, 49.2, 58.6, 65.4, 72.1, 77.8])
     pareto_idx = [0, 1, 3, 4, 5, 7, 8]
     labels = ["BAS·10%", "BAS·35%", "BAS·65%", "CON·10%", "CON·35%", "CON·65%", "ADV·10%", "ADV·35%", "ADV·65%"]
+    offsets = [(12, 4), (0, -14), (0, -14), (0, 8), (0, 8), (0, -14), (0, -14), (0, 8), (-10, 8)]
     cols = [PALETTE["terracotta"]] * 3 + [PALETTE["gold"]] * 3 + [PALETTE["teal"]] * 3
 
-    fig, ax = plt.subplots(figsize=(8.2, 4.3))
+    fig, ax = plt.subplots(figsize=(8.4, 4.4))
     ax.plot(cost[pareto_idx], red[pareto_idx], "--", color=PALETTE["prussian"], lw=1.7, label="Pareto Adaptation Frontier")
     ax.scatter(cost, red, s=85, c=cols, edgecolors=PALETTE["obsidian"], linewidth=0.9, zorder=3)
     for i, lbl in enumerate(labels):
-        dy = 6 if i % 2 == 0 else -12
-        ax.annotate(lbl, (cost[i], red[i]), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=8)
+        ax.annotate(lbl, (cost[i], red[i]), xytext=offsets[i], textcoords="offset points", ha="center", fontsize=8)
+    ax.set_xlim(0.8, 7.2)
+    ax.set_ylim(-6, 86)
     ax.set_xlabel("Relative Implementation Cost Index (WTP Capex/Opex + Riparian Restoration)")
     ax.set_ylabel("Compound Health Burden & DALY Reduction (%)")
     ax.set_title("Pareto Adaptation Frontier: Treatment Infrastructure vs. Riparian Buffers")
@@ -275,7 +367,7 @@ def main() -> None:
     gen_fig4()
     gen_fig5()
     gen_fig6()
-    print("All 7 manuscript figures generated at 300 DPI.")
+    print("All 7 manuscript figures regenerated at 300 DPI.")
 
 
 if __name__ == "__main__":

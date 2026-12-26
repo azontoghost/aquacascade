@@ -1,0 +1,25 @@
+Copyright (c) 2026 El99Link Research and Technologies LTD, Kumasi, Ghana
+Principal Investigator: Dr. Samuel Asumadu Sarkodie (https://orcid.org/0000-0001-5035-5983)
+
+DUAL-LICENSE NOTICE
+===================
+
+1. Open-Source Core License (AGPL-3.0-or-later)
+   The AquaCascade web workbench and modeling engine source code are licensed
+   under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later).
+   Full license text: https://www.gnu.org/licenses/agpl-3.0.txt
+
+   Under AGPL-3.0-or-later, any modified version or network-deployed service
+   must disclose its complete corresponding source code under AGPL-3.0-or-later.
+
+2. Commercial Enterprise License
+   Commercial, proprietary, or closed-source deployments (including internal
+   institutional risk engines, financial/utility SaaS integration, or custom
+   basin calibration without AGPL source disclosure) require a separate
+   Commercial Enterprise License from El99Link Research and Technologies LTD.
+   See COMMERCIAL-LICENSE.md or contact: asumadusarkodiesamuel@yahoo.com
+
+3. Harmonized Datasets & Exported Contract Tables (CC BY-NC 4.0)
+   Harmonized basin datasets and exported CSV/Parquet contract tables are
+   licensed under Creative Commons Attribution-NonCommercial 4.0 International
+   (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/

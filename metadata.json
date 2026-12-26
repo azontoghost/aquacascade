@@ -1,0 +1,6 @@
+{
+  "name": "AquaCascade",
+  "description": "Interactive scientific workbench modeling compound quantity-quality water scarcity cascades, distributed-lag health econometrics, and multivariate EVT vine copulas across global river networks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

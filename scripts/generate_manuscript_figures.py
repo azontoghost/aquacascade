@@ -238,7 +238,17 @@ def gen_fig2() -> None:
     ax2.plot(doc, thm_adv, color=PALETTE["teal"], lw=2.0, label="Advanced (GAC / Membrane)")
     ax2.axhline(80, color=PALETTE["obsidian"], linestyle="--", lw=1.2, label=r"WHO $\mathrm{THM}$ Limit ($80\;\mu\mathrm{g\,L^{-1}}$)")
     ax2.axhspan(0, 80, color="#f0fdf4", alpha=0.45)
-    ax2.text(13.6, 36, "Compliant Zone\n" + r"($P_{\mathrm{inf},\mathrm{yr}} \leq 10^{-4}\;\mathrm{yr}^{-1}$ & $\mathrm{THM} \leq 80$)", ha="right", fontsize=7.4, color=PALETTE["teal"], fontweight="bold")
+    ax2.text(
+        13.7,
+        7.5,
+        "Compliant Zone\n" + r"($P_{\mathrm{inf},\mathrm{yr}} \leq 10^{-4}\;\mathrm{yr}^{-1}$ & $\mathrm{THM} \leq 80$)",
+        ha="right",
+        va="bottom",
+        fontsize=7.4,
+        color=PALETTE["teal"],
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#f0fdf4", edgecolor="none", alpha=0.85),
+    )
     ax2.set_xlabel(r"Raw Intake $\mathrm{DOC}$ ($\mathrm{mg\,L^{-1}}$)")
     ax2.set_ylabel(r"Finished-Water $\mathrm{THM}$ ($\mu\mathrm{g\,L^{-1}}$)")
     ax2.set_title("(b) Pathogen-vs.-DBP Chlorination Tradeoff")

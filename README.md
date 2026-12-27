@@ -1,5 +1,7 @@
 # AquaCascade
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25672310.svg)](https://doi.org/10.5281/zenodo.25672310)
+
 **Compound Quantity–Quality Cascades Multiply Usable Water Scarcity and Health Burdens Across Global River Networks**
 
 AquaCascade is an interactive scientific workbench coupling three analytical layers across 22 global river basins (plus custom basin CSV ingestion):
@@ -45,7 +47,9 @@ npm run build     # Build production bundle to dist/
   author       = {Sarkodie, Samuel Asumadu},
   title        = {AquaCascade: Compound Quantity--Quality Water Scarcity Workbench},
   year         = {2026},
-  version      = {1.0.0},
+  version      = {2.0.1},
+  doi          = {10.5281/zenodo.25672310},
+  url          = {https://doi.org/10.5281/zenodo.25672310},
   organization = {El99Link Research and Technologies LTD},
   address      = {Kumasi, Ghana},
   license      = {AGPL-3.0-or-later}

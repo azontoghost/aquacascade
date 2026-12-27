@@ -11,14 +11,16 @@ const BIBTEX = `@software{sarkodie2026aquacascade,
   author       = {Sarkodie, Samuel Asumadu},
   title        = {AquaCascade: Compound Quantity--Quality Water Scarcity Workbench},
   year         = {2026},
-  version      = {1.0.0},
+  version      = {2.0.1},
+  doi          = {10.5281/zenodo.25672310},
+  url          = {https://doi.org/10.5281/zenodo.25672310},
   organization = {El99Link Research and Technologies LTD},
   address      = {Kumasi, Ghana},
   orcid        = {0000-0001-5035-5983},
   license      = {AGPL-3.0-or-later}
 }`;
 
-const APA = `Sarkodie, S. A. (2026). AquaCascade: Compound Quantity–Quality Cascades Multiply Usable Water Scarcity and Health Burdens Across Global River Networks (Version 1.0.0) [Computer software]. El99Link Research and Technologies LTD, Kumasi, Ghana. https://orcid.org/0000-0001-5035-5983`;
+const APA = `Sarkodie, S. A. (2026). AquaCascade: Compound Quantity–Quality Cascades Multiply Usable Water Scarcity and Health Burdens Across Global River Networks (Version 2.0.1) [Computer software]. El99Link Research and Technologies LTD, Kumasi, Ghana. https://doi.org/10.5281/zenodo.25672310`;
 
 export const CiteModal: React.FC<CiteModalProps> = ({ isOpen, onClose, basinName }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);

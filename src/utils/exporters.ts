@@ -493,8 +493,9 @@ export async function downloadReproBundleZip(
 title: "AquaCascade: Compound Quantity-Quality Cascades Multiply Usable Water Scarcity and Health Burdens Across Global River Networks"
 message: "If you use this software or analytical pipeline, please cite the AquaCascade research workbench."
 type: software
-version: 1.0.0
-date-released: 2026-12-26
+version: 2.0.1
+doi: "10.5281/zenodo.25672310"
+date-released: 2026-12-27
 license: AGPL-3.0-or-later
 authors:
   - family-names: Sarkodie
@@ -644,7 +645,7 @@ export async function downloadManuscriptPackZip(
 - **ORCID:** https://orcid.org/0000-0001-5035-5983
 
 ## Code & Data Availability
-The open-source core of the AquaCascade workbench and modeling engine is available under AGPL-3.0-or-later. Commercial, enterprise, or proprietary deployments are available under a separate commercial license from El99Link Research and Technologies LTD, Kumasi, Ghana (asumadusarkodiesamuel@yahoo.com). Harmonized datasets for academic replication are provided under CC BY-NC 4.0.
+The open-source core of the AquaCascade workbench and modeling engine is archived at Zenodo (https://doi.org/10.5281/zenodo.25672310) under AGPL-3.0-or-later. Commercial, enterprise, or proprietary deployments are available under a separate commercial license from El99Link Research and Technologies LTD, Kumasi, Ghana (asumadusarkodiesamuel@yahoo.com). Harmonized datasets for academic replication are provided under CC BY-NC 4.0.
 
 ## Competing Interests Disclosure
 The author is the Principal Investigator and is affiliated with El99Link Research and Technologies LTD (Kumasi, Ghana), which holds commercial licensing rights for enterprise, proprietary, and custom deployments of the software and harmonized data products described in this study. The open-source core remains freely available under its stated open-source license for academic and non-commercial research, and no external sponsor influenced the study design, implementation, empirical analysis, or conclusions.

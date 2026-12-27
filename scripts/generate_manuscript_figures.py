@@ -60,7 +60,7 @@ def save_fig(fig: plt.Figure, name: str) -> None:
 
 
 def gen_graphical_abstract() -> None:
-    """Data-driven 3-panel scientific infographic for Water Research Graphical Abstract."""
+    """Data-driven 3-panel scientific infographic for the AquaCascade Graphical Abstract."""
     fig = plt.figure(figsize=(12.2, 5.2), facecolor="#ffffff")
 
     fig.text(0.03, 0.955, "AQUACASCADE v2.0.0  ·  20 GLOBAL RIVER BASINS  ·  5 HYDROGRAPHIC ARCHETYPES", fontsize=8.5, fontweight="bold", color=PALETTE["gold_kicker"])

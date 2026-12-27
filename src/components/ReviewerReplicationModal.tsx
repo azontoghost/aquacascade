@@ -84,7 +84,7 @@ export const ReviewerReplicationModal: React.FC<ReviewerReplicationModalProps> =
         <div className="flex items-center justify-between gap-4 pb-3 border-b border-[var(--border-hairline)]">
           <div className="flex items-center gap-2">
             <FlaskConical className="w-4 h-4 text-[var(--accent-red)]" />
-            <h2 className="font-serif text-lg font-bold">Reviewer Replication Mode (Manuscript Figures)</h2>
+            <h2 className="font-serif text-lg font-bold">Study Figure Presets (Reproducible Scenarios)</h2>
           </div>
           <button
             type="button"
@@ -97,7 +97,7 @@ export const ReviewerReplicationModal: React.FC<ReviewerReplicationModalProps> =
         </div>
 
         <p className="mt-3 text-xs text-[var(--text-secondary)] leading-relaxed">
-          Select any manuscript figure below to snap all hydrodynamic forcing sliders, treatment tiers, warming pathways, and analytical tabs to the exact configuration reported in the companion <em>Water Research</em> study.
+          Select any figure preset below to snap all hydrodynamic forcing sliders, treatment tiers, warming pathways, and analytical tabs to the exact reproducible configuration reported in the companion research study.
         </p>
 
         <div className="mt-4 space-y-2.5">

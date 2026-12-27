@@ -601,7 +601,7 @@ export async function downloadManuscriptPackZip(
 
   zip.file(
     'highlights.txt',
-    `AquaCascade — Water Research Highlights (<= 85 chars each)
+    `AquaCascade — Research Highlights (<= 85 chars each)
 - Compound drought-heatwaves collapse municipal treatability and amplify scarcity >30%
 - Post-drought first-flush resuspension triggers WHO/EPA THM and HAA exceedances
 - River-Network Conley HAC & event studies confirm causal morbidity lags across 20 basins

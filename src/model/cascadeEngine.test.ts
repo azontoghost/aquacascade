@@ -121,7 +121,7 @@ import {
   runBatchMatrix,
 } from './cascadeEngine';
 
-describe('AquaCascade v2.0.0 Water Research Novel Models', () => {
+describe('AquaCascade v2.0.0 Novel Models', () => {
   it('models WTP process escalation and Pathogen-vs.-DBP THM/HAA exceedances', () => {
     const coolLowDoc = computeWtpProcessMetrics({
       tdsMgL: 320,

@@ -1,0 +1,22 @@
+{
+  "title": "AquaCascade: Compound Quantity-Quality Water Scarcity Workbench",
+  "description": "Interactive scientific workbench modeling compound quantity-quality water scarcity cascades, unsteady advection-dispersion-reaction transport, drinking-water treatment DBP/QMRA tradeoffs, River-Network Directional Conley HAC event-study econometrics, 4D R-Vine copulas, and Sobol global sensitivity across 20 global river basins.",
+  "upload_type": "software",
+  "license": "AGPL-3.0-or-later",
+  "creators": [
+    {
+      "name": "Sarkodie, Samuel Asumadu",
+      "affiliation": "El99Link Research and Technologies LTD, Kumasi, Ghana",
+      "orcid": "0000-0001-5035-5983"
+    }
+  ],
+  "keywords": [
+    "water security",
+    "advection-dispersion-reaction",
+    "disinfection byproducts",
+    "QMRA",
+    "Conley HAC",
+    "vine copulas",
+    "Sobol sensitivity"
+  ]
+}

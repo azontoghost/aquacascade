@@ -544,7 +544,7 @@ make all
 }
 
 /**
- * Exports a complete Manuscript Pack (.zip) containing LaTeX booktabs tables,
+ * Exports a complete Research Pack (.zip) containing LaTeX booktabs tables,
  * parameter & hypothesis audit log, El99Link disclosures, CITATION.cff, and CC BY-NC 4.0 CSVs.
  */
 export async function downloadManuscriptPackZip(
@@ -656,5 +656,5 @@ The author is the Principal Investigator and is affiliated with El99Link Researc
   zip.file('data/csv/03_joint_return_periods.csv', rowsToCsvString(contracts.returnPeriods03));
 
   const blob = await zip.generateAsync({ type: 'blob' });
-  triggerDownload(blob, `aquacascade-manuscript-pack-${sim.basin.basinId.toLowerCase()}.zip`);
+  triggerDownload(blob, `aquacascade-research-pack-${sim.basin.basinId.toLowerCase()}.zip`);
 }

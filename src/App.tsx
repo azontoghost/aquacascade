@@ -446,7 +446,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setReplicateOpen(true)}
-            title="Replicate Manuscript Figures"
+            title="Open Study Figure Presets"
             className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-xs transition-colors whitespace-nowrap"
           >
             <FlaskConical className="w-3.5 h-3.5 text-[var(--accent-red)]" />
@@ -471,11 +471,11 @@ export default function App() {
           <button
             type="button"
             onClick={() => downloadManuscriptPackZip(sim, copulaFamily, customBasins, econometricsMode)}
-            title="Export LaTeX tables, disclosures, audit JSON, and CSV contracts (.zip)"
+            title="Export LaTeX tables, audit JSON, and CSV contracts (.zip)"
             className="hidden lg:inline-flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-xs transition-colors whitespace-nowrap"
           >
             <FileArchive className="w-3.5 h-3.5 text-[var(--accent-red)]" />
-            <span className="hidden xl:inline">Manuscript Pack</span>
+            <span className="hidden xl:inline">Research Pack</span>
             <span className="xl:hidden">Pack</span>
           </button>
           <button

@@ -78,7 +78,7 @@ export const ReviewerReplicationModal: React.FC<ReviewerReplicationModalProps> =
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[1px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Manuscript Figure Replication"
+      aria-label="Study Figure Presets"
     >
       <div className="bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-sm max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between gap-4 pb-3 border-b border-[var(--border-hairline)]">

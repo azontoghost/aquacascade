@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import argparse
+import json
 import pathlib
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Circle
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FIG_DIR = ROOT / "paper" / "figures"
-FIG_DIR.mkdir(parents=True, exist_ok=True)
+DEFAULT_OUT = ROOT.parent / "aquacascade-manuscript-private" / "paper" / "figures"
+DEFAULT_DATA = ROOT.parent / "aquacascade-manuscript-private" / "data" / "engine_snapshot.json"
+FIG_DIR = DEFAULT_OUT
+ENGINE_DATA: dict = {}
 
 PALETTE = {
     "obsidian": "#0f172a",
@@ -212,10 +216,16 @@ def gen_fig1() -> None:
 
 
 def gen_fig2() -> None:
-    months = np.arange(24)
-    psi = 0.22 + 0.18 * np.exp(-((months - 12) ** 2) / 10.0)
-    eta = np.clip(0.91 - 0.54 * np.exp(-((months - 12.5) ** 2) / 8.0) - 0.14 * np.exp(-((months - 14) ** 2) / 1.2), 0.24, 0.95)
-    uwsi = psi / eta
+    if ENGINE_DATA.get("indusSeries"):
+        ser = ENGINE_DATA["indusSeries"]
+        months = np.array([p["monthIndex"] for p in ser])
+        psi = np.array([p["psi"] for p in ser])
+        uwsi = np.array([p["uwsi"] for p in ser])
+    else:
+        months = np.arange(24)
+        psi = 0.22 + 0.18 * np.exp(-((months - 12) ** 2) / 10.0)
+        eta = np.clip(0.91 - 0.54 * np.exp(-((months - 12.5) ** 2) / 8.0) - 0.14 * np.exp(-((months - 14) ** 2) / 1.2), 0.24, 0.95)
+        uwsi = psi / eta
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.5))
     ax1.axvspan(11, 13.5, color="#fef2f2", alpha=0.8, label="Compound Peak")
@@ -260,10 +270,22 @@ def gen_fig2() -> None:
 
 
 def gen_fig3() -> None:
-    lags = np.arange(-6, 7)
-    beta = np.array([0.04, -0.05, 0.03, -0.04, 0.02, 0.0, 2.35, 1.50, 0.65, 0.28, 0.14, 0.06, 0.03])
-    se_river = np.array([0.21, 0.19, 0.18, 0.16, 0.15, 0.0, 0.34, 0.27, 0.19, 0.13, 0.10, 0.08, 0.07])
-    se_cluster = se_river * 0.72
+    if ENGINE_DATA.get("eventStudy") and ENGINE_DATA.get("dlmLags"):
+        es = ENGINE_DATA["eventStudy"]
+        lags = np.array([p["lag"] for p in es])
+        beta = np.array([p["beta"] for p in es])
+        se_river = np.array([p["se"] for p in es])
+        dlm_lags = ENGINE_DATA["dlmLags"]
+        se_cluster_post = np.array([p["seCompoundCluster"] for p in dlm_lags])
+        se_conley_post = np.array([p["seCompoundConley"] for p in dlm_lags])
+        se_river_post = np.array([p["seCompoundRiverConley"] for p in dlm_lags])
+    else:
+        lags = np.arange(-6, 7)
+        beta = np.array([0.04, -0.05, 0.03, -0.04, 0.02, 0.0, 2.35, 1.50, 0.65, 0.28, 0.14, 0.06, 0.03])
+        se_river = np.array([0.21, 0.19, 0.18, 0.16, 0.15, 0.0, 0.34, 0.27, 0.19, 0.13, 0.10, 0.08, 0.07])
+        se_cluster_post = se_river[6:] * 0.72
+        se_conley_post = se_river[6:] * 0.91
+        se_river_post = se_river[6:]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.3))
     ax1.axvspan(-6.3, -0.5, color=PALETTE["ivory"], alpha=0.9)
@@ -277,9 +299,9 @@ def gen_fig3() -> None:
     style_axes(ax1)
 
     post_lags = lags[6:]
-    ax2.plot(post_lags, se_cluster[6:], "s--", color=PALETTE["slate"], lw=1.6, label="Two-Way Clustered SE")
-    ax2.plot(post_lags, se_river[6:] * 0.91, "^:", color=PALETTE["gold"], lw=1.8, label="Euclidean Conley HAC SE")
-    ax2.plot(post_lags, se_river[6:], "o-", color=PALETTE["claret"], lw=2.0, label="River-Network Directional Conley SE")
+    ax2.plot(post_lags, se_cluster_post, "s--", color=PALETTE["slate"], lw=1.6, label="Two-Way Clustered SE")
+    ax2.plot(post_lags, se_conley_post, "^:", color=PALETTE["gold"], lw=1.8, label="Euclidean Conley HAC SE")
+    ax2.plot(post_lags, se_river_post, "o-", color=PALETTE["claret"], lw=2.0, label="River-Network Directional Conley SE")
     ax2.set_xlabel(r"Post-Shock Distributed Lag $\ell$ (Months)")
     ax2.set_ylabel(r"Standard Error Magnitude ($\mathrm{SE}$)")
     ax2.set_title("(b) Hydrologic Advection SE Inflation")
@@ -326,16 +348,22 @@ def gen_fig4() -> None:
 
 
 def gen_fig5() -> None:
-    drivers = [
-        r"Low-Flow Deficit ($-\Delta Q$)",
-        r"Heatwave Anomaly ($+\Delta T$)",
-        r"Antecedent Dry Spell ($D_{\mathrm{dry}}$)",
-        r"Riparian Share ($f_{\mathrm{rip}}$)",
-        r"First-Flush Pulse ($P_{\mathrm{ff}}$)",
-        r"Reservoir Buffer ($b_{\mathrm{res}}$)",
-    ]
-    si = np.array([0.34, 0.22, 0.14, 0.12, 0.08, 0.05])
-    inter = np.array([0.19, 0.16, 0.11, 0.09, 0.07, 0.04])
+    if ENGINE_DATA.get("sobol"):
+        sb = ENGINE_DATA["sobol"]
+        drivers = [s["label"] for s in sb]
+        si = np.array([s["firstOrderSi"] for s in sb])
+        inter = np.array([s["interactionIndex"] for s in sb])
+    else:
+        drivers = [
+            r"Low-Flow Deficit ($-\Delta Q$)",
+            r"Heatwave Anomaly ($+\Delta T$)",
+            r"Antecedent Dry Spell ($D_{\mathrm{dry}}$)",
+            r"Riparian Share ($f_{\mathrm{rip}}$)",
+            r"First-Flush Pulse ($P_{\mathrm{ff}}$)",
+            r"Reservoir Buffer ($b_{\mathrm{res}}$)",
+        ]
+        si = np.array([0.34, 0.22, 0.14, 0.12, 0.08, 0.05])
+        inter = np.array([0.19, 0.16, 0.11, 0.09, 0.07, 0.04])
 
     fig, ax = plt.subplots(figsize=(8.6, 4.2))
     y = np.arange(len(drivers))
@@ -356,12 +384,20 @@ def gen_fig5() -> None:
 
 
 def gen_fig6() -> None:
-    cost = np.array([1.24, 1.84, 2.56, 2.84, 3.44, 4.16, 5.44, 6.04, 6.76])
-    red = np.array([0.0, 12.4, 24.8, 38.5, 49.2, 58.6, 65.4, 72.1, 77.8])
-    pareto_idx = [0, 1, 3, 4, 5, 7, 8]
-    labels = ["BAS·10%", "BAS·35%", "BAS·65%", "CON·10%", "CON·35%", "CON·65%", "ADV·10%", "ADV·35%", "ADV·65%"]
+    if ENGINE_DATA.get("frontier"):
+        fr = ENGINE_DATA["frontier"]
+        cost = np.array([p["costIndex"] for p in fr])
+        red = np.array([p["compoundBurdenReductionPct"] for p in fr])
+        pareto_idx = [i for i, p in enumerate(fr) if p["paretoOptimal"]]
+        labels = [f"{p['treatmentTier'][:3].upper()}·{round(p['riparianShare']*100)}%" for p in fr]
+        cols = [PALETTE["terracotta"] if p["treatmentTier"] == "basic" else PALETTE["gold"] if p["treatmentTier"] == "conventional" else PALETTE["teal"] for p in fr]
+    else:
+        cost = np.array([1.24, 1.84, 2.56, 2.84, 3.44, 4.16, 5.44, 6.04, 6.76])
+        red = np.array([0.0, 12.4, 24.8, 38.5, 49.2, 58.6, 65.4, 72.1, 77.8])
+        pareto_idx = [0, 1, 3, 4, 5, 7, 8]
+        labels = ["BAS·10%", "BAS·35%", "BAS·65%", "CON·10%", "CON·35%", "CON·65%", "ADV·10%", "ADV·35%", "ADV·65%"]
+        cols = [PALETTE["terracotta"]] * 3 + [PALETTE["gold"]] * 3 + [PALETTE["teal"]] * 3
     offsets = [(12, 4), (0, -14), (0, -14), (0, 8), (0, 8), (0, -14), (0, -14), (0, 8), (-10, 8)]
-    cols = [PALETTE["terracotta"]] * 3 + [PALETTE["gold"]] * 3 + [PALETTE["teal"]] * 3
 
     fig, ax = plt.subplots(figsize=(8.6, 4.4))
     ax.plot(cost[pareto_idx], red[pareto_idx], "--", color=PALETTE["prussian"], lw=1.7, label="Pareto Adaptation Frontier")
@@ -380,6 +416,18 @@ def gen_fig6() -> None:
 
 
 def main() -> None:
+    global FIG_DIR, ENGINE_DATA
+    parser = argparse.ArgumentParser(description="Generate AquaCascade 300 DPI publication figures.")
+    parser.add_argument("--data", type=pathlib.Path, default=DEFAULT_DATA, help="Path to engine_snapshot.json")
+    parser.add_argument("--outdir", type=pathlib.Path, default=DEFAULT_OUT, help="Output directory for PNGs")
+    args = parser.parse_args()
+
+    FIG_DIR = args.outdir
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    if args.data.exists():
+        ENGINE_DATA = json.loads(args.data.read_text(encoding="utf-8"))
+        print(f"Loaded live engine snapshot from {args.data}")
+
     gen_graphical_abstract()
     gen_fig1()
     gen_fig2()
@@ -387,7 +435,7 @@ def main() -> None:
     gen_fig4()
     gen_fig5()
     gen_fig6()
-    print("All 7 manuscript figures regenerated with scientific notation at 300 DPI.")
+    print(f"All 7 figures generated with scientific notation at 300 DPI -> {FIG_DIR}")
 
 
 if __name__ == "__main__":

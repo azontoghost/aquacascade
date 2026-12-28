@@ -1,7 +1,7 @@
 # El99Link Commercial Enterprise License
 
 **Copyright (c) 2026 El99Link Research and Technologies LTD, Kumasi, Ghana**
-Principal Investigator: **Samuel Asumadu Sarkodie** (<asumadusarkodiesamuel@yahoo.com>, ORCID: `0000-0001-5035-5983`)
+Principal Investigator: **Samuel Asumadu Sarkodie** (<samuel.sarkodie@el99link.com>, ORCID: `0000-0001-5035-5983`)
 
 ## Scope
 
@@ -15,4 +15,4 @@ While the AquaCascade workbench and modeling engine are available for academic, 
 
 ## Licensing Inquiries
 
-Contact **Samuel Asumadu Sarkodie** (Corresponding Author & Principal Investigator) at `asumadusarkodiesamuel@yahoo.com`.
+Contact **Samuel Asumadu Sarkodie** (Corresponding Author & Principal Investigator) at `samuel.sarkodie@el99link.com`.

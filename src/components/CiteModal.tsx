@@ -119,7 +119,7 @@ export const CiteModal: React.FC<CiteModalProps> = ({ isOpen, onClose, basinName
             Code & Data Availability · Competing Interests
           </div>
           <p>
-            The open-source core of AquaCascade is licensed under <code>AGPL-3.0-or-later</code>, while harmonized datasets and exported contract tables are provided under <code>CC BY-NC 4.0</code>. Commercial, enterprise, or proprietary deployments are available under a separate commercial license from <strong>El99Link Research and Technologies LTD, Kumasi, Ghana</strong> (<code>asumadusarkodiesamuel@yahoo.com</code>).
+            The open-source core of AquaCascade is licensed under <code>AGPL-3.0-or-later</code>, while harmonized datasets and exported contract tables are provided under <code>CC BY-NC 4.0</code>. Commercial, enterprise, or proprietary deployments are available under a separate commercial license from <strong>El99Link Research and Technologies LTD, Kumasi, Ghana</strong> (<code>samuel.sarkodie@el99link.com</code>).
           </p>
           <p>
             The author is the Principal Investigator and is affiliated with El99Link Research and Technologies LTD (Kumasi, Ghana), which holds commercial licensing rights for enterprise, proprietary, and custom deployments of the software and harmonized data products described in this study. The open-source core remains freely available under its stated open-source license for academic and non-commercial research, and no external sponsor influenced the study design, implementation, empirical analysis, or conclusions.

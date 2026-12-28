@@ -500,7 +500,7 @@ license: AGPL-3.0-or-later
 authors:
   - family-names: Sarkodie
     given-names: Samuel Asumadu
-    email: asumadusarkodiesamuel@yahoo.com
+    email: samuel.sarkodie@el99link.com
     orcid: "https://orcid.org/0000-0001-5035-5983"
     affiliation: "El99Link Research and Technologies LTD, Kumasi, Ghana"
 keywords:
@@ -517,7 +517,7 @@ keywords:
     `# AquaCascade Reproducibility Bundle
 
 Copyright (c) 2026 El99Link Research and Technologies LTD, Kumasi, Ghana
-Corresponding Author: Samuel Asumadu Sarkodie (asumadusarkodiesamuel@yahoo.com, ORCID: 0000-0001-5035-5983)
+Corresponding Author: Samuel Asumadu Sarkodie (samuel.sarkodie@el99link.com, ORCID: 0000-0001-5035-5983)
 
 Active Scenario Snapshot:
 - Basin: ${sim.basin.name} (${sim.basin.basinId})
@@ -641,11 +641,11 @@ export async function downloadManuscriptPackZip(
 ## Author & Affiliation
 - **Corresponding Author:** Samuel Asumadu Sarkodie
 - **Affiliation:** El99Link Research and Technologies LTD, Kumasi, Ghana
-- **Email:** asumadusarkodiesamuel@yahoo.com
+- **Email:** samuel.sarkodie@el99link.com
 - **ORCID:** https://orcid.org/0000-0001-5035-5983
 
 ## Code & Data Availability
-The open-source core of the AquaCascade workbench and modeling engine is archived at Zenodo (https://doi.org/10.5281/zenodo.25672310) under AGPL-3.0-or-later. Commercial, enterprise, or proprietary deployments are available under a separate commercial license from El99Link Research and Technologies LTD, Kumasi, Ghana (asumadusarkodiesamuel@yahoo.com). Harmonized datasets for academic replication are provided under CC BY-NC 4.0.
+The open-source core of the AquaCascade workbench and modeling engine is archived at Zenodo (https://doi.org/10.5281/zenodo.25672310) under AGPL-3.0-or-later. Commercial, enterprise, or proprietary deployments are available under a separate commercial license from El99Link Research and Technologies LTD, Kumasi, Ghana (samuel.sarkodie@el99link.com). Harmonized datasets for academic replication are provided under CC BY-NC 4.0.
 
 ## Competing Interests Disclosure
 The author is the Principal Investigator and is affiliated with El99Link Research and Technologies LTD (Kumasi, Ghana), which holds commercial licensing rights for enterprise, proprietary, and custom deployments of the software and harmonized data products described in this study. The open-source core remains freely available under its stated open-source license for academic and non-commercial research, and no external sponsor influenced the study design, implementation, empirical analysis, or conclusions.

@@ -30,7 +30,7 @@ npm run build     # Build production bundle to dist/
 
 - **Author:** Samuel Asumadu Sarkodie (Corresponding Author)
 - **Affiliation:** El99Link Research and Technologies LTD, Kumasi, Ghana
-- **Email:** asumadusarkodiesamuel@yahoo.com
+- **Email:** samuel.sarkodie@el99link.com
 - **ORCID:** [https://orcid.org/0000-0001-5035-5983](https://orcid.org/0000-0001-5035-5983)
 
 ---
